@@ -1,62 +1,68 @@
 {
  "url": "https://hazmat13-e3.onrender.com",
- "fecha_utc": "2026-11-28T04:24:33+00:00",
- "aprobadas": 9,
- "total": 9,
+ "fecha_utc": "2026-11-28T04:28:51+00:00",
+ "aprobadas": 10,
+ "total": 10,
  "resultados": [
   {
    "comprobacion": "página Contexto (/)",
    "ok": true,
-   "detalle": "200 en 0.5 s",
-   "segundos": 0.54
+   "detalle": "200 en 0.9 s",
+   "segundos": 0.95
   },
   {
    "comprobacion": "página EDA (/eda)",
    "ok": true,
    "detalle": "200 en 0.4 s",
-   "segundos": 0.44
+   "segundos": 0.43
   },
   {
    "comprobacion": "página Modelos (/modelos)",
    "ok": true,
-   "detalle": "200 en 0.4 s",
-   "segundos": 0.45
+   "detalle": "200 en 0.5 s",
+   "segundos": 0.47
   },
   {
    "comprobacion": "layout y callbacks de Dash",
    "ok": true,
    "detalle": "layout 3364 B; 11 callbacks",
-   "segundos": 0.88
+   "segundos": 0.9
   },
   {
    "comprobacion": "cabeceras de seguridad",
    "ok": true,
    "detalle": "nosniff, DENY, no-referrer",
-   "segundos": 0.44
+   "segundos": 0.48
   },
   {
    "comprobacion": "predicción en vivo FCN a0498",
    "ok": true,
-   "detalle": "máscara recibida en 1.2 s; ['Posible entrada fuera de dominio. ', 'R3: imagen casi uniforme (desviación de luminancia < 0,03).'] FCN compacta: a049",
-   "segundos": 1.27
+   "detalle": "máscara recibida en 1.7 s; ['Posible entrada fuera de dominio. ', 'R3: imagen casi uniforme (desviación de luminancia < 0,03).'] FCN compacta: a049",
+   "segundos": 1.78
   },
   {
    "comprobacion": "predicción en vivo U-Net a0498",
    "ok": true,
-   "detalle": "máscara recibida en 2.8 s; ['Posible entrada fuera de dominio. ', 'R3: imagen casi uniforme (desviación de luminancia < 0,03).'] U-Net compacta: a0",
-   "segundos": 2.86
+   "detalle": "máscara recibida en 3.1 s; ['Posible entrada fuera de dominio. ', 'R3: imagen casi uniforme (desviación de luminancia < 0,03).'] U-Net compacta: a0",
+   "segundos": 3.15
   },
   {
    "comprobacion": "rechazo de un archivo que no es imagen",
    "ok": true,
    "detalle": "rechazada sin error del servidor: Formato no admitido: solo PNG o JPG.",
-   "segundos": 0.44
+   "segundos": 0.45
   },
   {
    "comprobacion": "explicación local por oclusión (FCN)",
    "ok": true,
-   "detalle": "mapa recibido en 35.7 s",
-   "segundos": 35.77
+   "detalle": "mapa recibido en 34.8 s",
+   "segundos": 34.9
+  },
+  {
+   "comprobacion": "explicación local por oclusión (U-Net)",
+   "ok": true,
+   "detalle": "mapa recibido en 40.9 s",
+   "segundos": 40.94
   }
  ]
 }
