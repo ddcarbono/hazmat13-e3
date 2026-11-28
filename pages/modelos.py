@@ -238,13 +238,18 @@ def avance_colab_layout():
     if not path.exists():return ui.pendiente('Resultados de Colab aún no integrados.')
     report=json.loads(path.read_text(encoding='utf-8'))
     names={'unetat_dbnet':'Base DBNet / U-Net','unetat_dbnet_at':'UNet-AT (original)',
-           'segformer_b0':'SegFormer-B0 corregido'}
-    rows=[{'Modelo':names[r['modelo']], 'Corridas':f"{r['n']}/{r['esperadas']}",
+           'segformer_b0':'SegFormer-B0 corregido','fcn_a0498':'FCN compacta a0498',
+           'unet_a0498':'U-Net compacta a0498','segnet_a0498':'SegNet compacta a0498'}
+    rows=[{'Modelo':names.get(r['modelo'],r['modelo']), 'Corridas':f"{r['n']}/{r['esperadas']}",
            'Dice validación':round(r['media'],4),'DE semillas':round(r['de'],4),
            'Estado':r['estado']} for r in report['resumen']]
     return ui.tarjeta('Avance verificado de Colab',
-        html.P('Diez semillas por brazo del original completas; SegFormer parcial. '
-               'Valores de mejor validación por corrida, no resultados de test.'),
+        html.P(f"Corte de la campaña: {report['corridas']} corridas verificadas (huella de la configuración y SHA-256 "
+               'del mejor checkpoint). Faltan los rivales TransUNet, PIDNet-S, VM-UNet, SegNeXt-T, DeepLabv3+ y U-Net++, '
+               'en curso. Valores de mejor validación por corrida, no resultados de test.'),
+        html.Small('Compactas a0498: las semillas 11 a 71 sirvieron para elegir la arquitectura y las 89 a 107 se '
+                   'entrenaron después con la misma receta. Las nuevas rinden menos (sesgo de selección esperado): '
+                   'la media de diez semillas es la cifra que se usa.', className='text-muted d-block mb-2'),
         dash_table.DataTable(data=rows,columns=[{'name':k,'id':k} for k in rows[0]],
                              style_table={'overflowX':'auto'},style_cell={'padding':'9px','textAlign':'left'}),
         dbc.Alert(f"UNet-AT − base: {report['diferencia_val_at_menos_base']:+.4f} de Dice medio en validación. "

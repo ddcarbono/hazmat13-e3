@@ -1,17 +1,53 @@
 {
-  "corridas": 29,
+  "corridas": 60,
   "resumen": [
     {
-      "modelo": "segformer_b0",
-      "n": 9,
+      "modelo": "fcn_a0498",
+      "n": 10,
       "esperadas": 10,
-      "media": 0.8089733711628703,
-      "de": 0.014282682691623562,
+      "media": 0.8419751984600562,
+      "de": 0.014178518700750329,
+      "minimo": 0.8119966738497291,
+      "maximo": 0.8587709485206283,
+      "horas": 2.1893530232886245,
+      "semilla_representativa": 37,
+      "estado": "completo"
+    },
+    {
+      "modelo": "segformer_b0",
+      "n": 10,
+      "esperadas": 10,
+      "media": 0.8085048477856797,
+      "de": 0.013547104950687582,
       "minimo": 0.7851448283828868,
       "maximo": 0.8251322442391725,
-      "horas": 3.855329350457222,
-      "semilla_representativa": 71,
-      "estado": "parcial"
+      "horas": 4.271812902358333,
+      "semilla_representativa": 23,
+      "estado": "completo"
+    },
+    {
+      "modelo": "segnet_a0498",
+      "n": 10,
+      "esperadas": 10,
+      "media": 0.8566411731989407,
+      "de": 0.012729238261318753,
+      "minimo": 0.8298749886998454,
+      "maximo": 0.8691577764128662,
+      "horas": 3.1203554525547044,
+      "semilla_representativa": 97,
+      "estado": "completo"
+    },
+    {
+      "modelo": "unet_a0498",
+      "n": 10,
+      "esperadas": 10,
+      "media": 0.8648603954049351,
+      "de": 0.013344765123618976,
+      "minimo": 0.8375780138472766,
+      "maximo": 0.883555952139801,
+      "horas": 3.7718488822194614,
+      "semilla_representativa": 37,
+      "estado": "completo"
     },
     {
       "modelo": "unetat_dbnet",
