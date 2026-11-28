@@ -92,7 +92,7 @@ def layout():
         dcc.Dropdown(id="sel-modelo-vivo", options=opciones, value="fcn", clearable=False, className="mb-2"),
         dcc.Upload(id="upload", children=html.Div(["Arrastre una imagen o ", html.A("seleccione un archivo")]),
                    className="zona-carga", multiple=False, accept="image/png,image/jpeg"),
-        dbc.Checklist(id="sel-atribucion", options=[{"label": " Explicar la predicción (mapa de oclusión, de 5 a 20 s)",
+        dbc.Checklist(id="sel-atribucion", options=[{"label": " Explicar la predicción (mapa de oclusión; hasta 40 s en el servidor gratuito)",
                                                        "value": "oclusion"}], value=[], switch=True, className="mt-2 small"),
         dcc.Loading(html.Div(id="salida-prediccion", className="mt-3")),
     )
@@ -364,7 +364,7 @@ def _explicacion(modelo, raw):
                  style={'maxHeight': '360px'}),
         html.Small(f"Rojo intenso: zonas que, al taparse con gris, más bajan la probabilidad media dentro de la máscara "
                    f"predicha (caída máxima {D.fmt(ex['max_caida'], 3)} sobre {D.fmt(ex['evidencia'], 3)}). {ex['parches']} parches de "
-                   f"32 × 32 px del lienzo de 256; {ex['parches_negativos']} subieron la evidencia al taparse. "
+                   f"{ex['lado']} × {ex['lado']} px del lienzo de 256; {ex['parches_negativos']} subieron la evidencia al taparse. "
                    f"{D.fmt(ex['latencia_ms'] / 1000, 1)} s en CPU. Muestra en qué se apoya el modelo, no si acierta.",
                    className='text-muted d-block mt-1'),
     ])

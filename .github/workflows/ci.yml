@@ -26,3 +26,18 @@ jobs:
             requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+
+  docker:
+    # Comprueba que el Dockerfile construye, que las pruebas pasan dentro del contenedor y que el servidor responde.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build -t hazmat13-e3 .
+      - run: docker run --rm hazmat13-e3 python -m pytest -q
+      - name: servidor en el contenedor
+        run: |
+          docker run -d --name tablero -p 8050:8050 hazmat13-e3
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8050/ && break; sleep 2; done
+          python3 scripts/prueba_humo.py http://localhost:8050
+          docker logs tablero | tail -20

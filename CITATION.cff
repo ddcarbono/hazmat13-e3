@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "Si usa este tablero, cítelo con estos metadatos."
+title: "HAZMAT-13 E3: dashboard del benchmark de segmentación y del modelo original UNet-AT"
+type: software
+version: "0.3.0"
+date-released: "2026-11-27"
+authors:
+  - family-names: "Carbonó Domínguez"
+    given-names: "Daniel"
+  - family-names: "Pérez"
+    given-names: "Luis"
+license: MIT
+repository-code: "https://github.com/ddcarbono/hazmat13-e3"
+url: "https://hazmat13-e3.onrender.com"
+abstract: "Dashboard Dash del Entregable 3 (Deep Learning, Maestría en Estadística Aplicada, Universidad del Norte): benchmark de diez redes de segmentación binaria de rótulos de mercancías peligrosas en HAZMAT-13, validación del modelo original UNet-AT y predicción en vivo con ONNX Runtime y explicación por oclusión."
+keywords:
+  - segmentación semántica
+  - HAZMAT-13
+  - DBNet
+  - Dash
+  - ONNX
+references:
+  - type: software
+    title: "Deep_Learning_IMO: código, entrenamiento y libro del proyecto"
+    repository-code: "https://github.com/luisperez03/Deep_Learning_IMO"
+    authors:
+      - family-names: "Carbonó Domínguez"
+        given-names: "Daniel"
+      - family-names: "Pérez"
+        given-names: "Luis"
+  - type: article
+    authors:
+      - family-names: "Sharifi"
+        given-names: "Amir"
+      - family-names: "Zibaei"
+        given-names: "Ahmadreza"
+      - family-names: "Rezaei"
+        given-names: "Mahdi"
+    title: "A deep learning based hazardous materials (HAZMAT) sign detection robot with restricted computational resources"
+    journal: "Machine Learning with Applications"
+    volume: 6
+    start: 100104
+    year: 2021
+    doi: "10.1016/j.mlwa.2021.100104"

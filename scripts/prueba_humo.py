@@ -10,7 +10,7 @@ Solo biblioteca estándar. Comprueba, contra el servicio publicado:
   4. una predicción en vivo con FCN y con U-Net a0498 sobre una imagen sintética (PNG generado aquí, sin fotografías
      del dataset): la respuesta trae la arquitectura y una máscara en PNG;
   5. que una carga que no es imagen se rechaza con un mensaje, sin error del servidor;
-  6. la explicación local (mapa de oclusión) de una predicción con FCN.
+  6. la explicación local (mapa de oclusión) de una predicción con FCN y con U-Net, dentro del límite de 120 s.
 Escribe un reporte JSON con cada comprobación, su resultado y el tiempo; sale con código 1 si alguna falla.
 """
 import argparse
@@ -133,8 +133,13 @@ def main():
         assert all(c["type"] != "Img" for c in comp), "devolvió una imagen"
         return "rechazada sin error del servidor: " + str(comp[0]["props"].get("children"))
 
-    def explicacion():
-        s, _, b, t = prediccion(base, "fcn", png_sintetico(), "sintetica.png", explicar=True)
+    def explicacion(modelo):
+        def f():
+            return _explicacion(modelo)
+        return f
+
+    def _explicacion(modelo):
+        s, _, b, t = prediccion(base, modelo, png_sintetico(), "sintetica.png", explicar=True)
         assert s == 200, s
         txt = json.dumps(hijos(b), ensure_ascii=False)
         assert "Mapa de atribución por oclusión" in txt, "sin el mapa de oclusión"
@@ -148,7 +153,8 @@ def main():
     comprobar("predicción en vivo FCN a0498", vivo("fcn"))
     comprobar("predicción en vivo U-Net a0498", vivo("unet"))
     comprobar("rechazo de un archivo que no es imagen", rechazo)
-    comprobar("explicación local por oclusión (FCN)", explicacion)
+    comprobar("explicación local por oclusión (FCN)", explicacion("fcn"))
+    comprobar("explicación local por oclusión (U-Net)", explicacion("unet"))
 
     reporte = {"url": base, "fecha_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                "aprobadas": sum(r["ok"] for r in resultados), "total": len(resultados), "resultados": resultados}

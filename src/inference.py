@@ -177,10 +177,12 @@ def predecir(modelo: str, raw: bytes) -> dict:
             'arquitectura': meta.get('arquitectura'), 'semilla': meta['semilla']}
 
 
-PARCHE = 32  # lado del parche de oclusión en el lienzo de 256 px: rejilla de 8 x 8
+# Lado del parche de oclusión en el lienzo de 256 px. U-Net tarda unas tres veces más que FCN por inferencia: con
+# parches de 64 (rejilla 4 x 4) su explicación cabe en el límite de 120 s de gunicorn en el plan gratuito de Render.
+PARCHE = {'fcn': 32, 'unet': 64}
 
 
-def atribucion_oclusion(modelo: str, raw: bytes, parche: int = PARCHE) -> dict:
+def atribucion_oclusion(modelo: str, raw: bytes, parche: int | None = None) -> dict:
     """Explicación local por oclusión (Zeiler y Fergus, 2014), sin gradientes: sirve con el ONNX tal cual.
 
     Se tapa cada parche del lienzo con el valor del relleno (0 tras normalizar, el gris medio de entrenamiento) y se
@@ -192,6 +194,9 @@ def atribucion_oclusion(modelo: str, raw: bytes, parche: int = PARCHE) -> dict:
     if sesion is None:
         return {'estado': 'pendiente', 'mensaje': 'Sin artefacto verificado para este modelo'}
     from PIL import Image
+    parche = parche or PARCHE.get(modelo, 32)
+    if LADO % parche:
+        raise ValueError('El parche debe dividir el lado del lienzo')
     entrada, (x0, y0, x1, y1) = preprocesar(raw)
     nombre = sesion.get_inputs()[0].name
     inicio = time.perf_counter()
@@ -231,7 +236,7 @@ def atribucion_oclusion(modelo: str, raw: bytes, parche: int = PARCHE) -> dict:
     buffer = io.BytesIO()
     Image.fromarray(np.clip(salida, 0, 255).astype(np.uint8)).save(buffer, format='PNG')
     validos = imp[np.isfinite(imp)]
-    return {'estado': 'ok', 'modelo': modelo, 'latencia_ms': ms, 'parches': int(validos.size),
+    return {'estado': 'ok', 'modelo': modelo, 'latencia_ms': ms, 'parches': int(validos.size), 'lado': parche,
             'evidencia': ref, 'max_caida': float(validos.max()) if validos.size else 0.0,
             'parches_negativos': int((validos < 0).sum()),
             'mapa': 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')}

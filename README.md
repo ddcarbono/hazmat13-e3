@@ -50,6 +50,27 @@ Render construye el servicio con `render.yaml`: Python 3.11.9, `pip install -r r
 `gunicorn app:server`. Cada push a `main` redespliega. GitHub Actions corre las pruebas con el mismo Python
 (`.github/workflows/ci.yml`); las que necesitan las fotografías se saltan.
 
+## Licencia y cita
+
+Código y tablas propias bajo licencia MIT (`LICENSE`); no cubre las fotografías ni las máscaras de HAZMAT-13. Metadatos
+de cita en `CITATION.cff`.
+
+## Contenedor
+
+```bash
+docker build -t hazmat13-e3 .
+docker run --rm -p 8050:8050 hazmat13-e3                # http://localhost:8050
+docker run --rm hazmat13-e3 python -m pytest -q
+```
+
+La integración continua construye la imagen, corre las pruebas dentro y pasa la prueba de humo contra el contenedor.
+
+## Prueba de humo
+
+`python scripts/prueba_humo.py [URL] --salida reporte.json` (solo biblioteca estándar) comprueba las tres páginas, las
+cabeceras de seguridad, la predicción en vivo de FCN y U-Net, el rechazo de archivos que no son imagen y la explicación
+por oclusión. El último reporte contra el servicio publicado está en `resultados/prueba_humo.json`.
+
 ## Estructura
 
 | Ruta | Contenido |
