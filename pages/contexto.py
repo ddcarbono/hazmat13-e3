@@ -110,16 +110,39 @@ def layout():
     )
 
     return html.Div([
-        html.Div("Deep Learning · Maestría en Estadística Aplicada · Universidad del Norte · 2026",
-                 className="antetitulo mt-3"),
-        html.H1("Segmentación de rótulos de mercancías peligrosas"),
-        html.P("Benchmark de diez redes sobre HAZMAT-13 y modelo original. Entregable 3, Deep Learning.", className="lead"),
+        dbc.Row([
+            dbc.Col([
+                html.Div("Deep Learning · Maestría en Estadística Aplicada · Universidad del Norte · 2026",
+                         className="antetitulo mt-3"),
+                html.H1("Segmentación de rótulos de mercancías peligrosas"),
+                html.P("Benchmark de diez redes sobre HAZMAT-13 y modelo original. Entregable 3, Deep Learning.",
+                       className="lead"),
+            ], lg=7, className="align-self-center"),
+            dbc.Col([
+                html.Img(src=dash.get_asset_url("contexto_contenedor.webp"), className="ilustracion portada-foto mt-3",
+                         alt="Contenedor en un puerto con un rótulo de líquido inflamable, clase 3, número ONU 1203"),
+                html.Div("Imagen sintética de contexto, no pertenece al conjunto de datos.",
+                         className="ilustracion-pie text-end"),
+            ], lg=5, className="mb-3"),
+        ]),
         dbc.Card(dbc.CardBody([
-            html.Img(src=dash.get_asset_url("portada.svg"), className="portada",
-                     alt="Ilustración: un contenedor con un rótulo de peligro en rombo y un panel naranja, y a su lado "
-                         "la máscara binaria del rótulo que debe predecir la red"),
-            html.P("Ilustración propia: la red recibe la fotografía y devuelve, píxel a píxel, la máscara del rótulo. "
-                   "Las fotografías de HAZMAT-13 no se muestran porque su licencia no permite redistribuirlas.",
+            html.H5("El problema no es clasificar: es segmentar", className="mb-1"),
+            html.P("Identificar cada píxel del rótulo frente al fondo; no se clasifica la clase IMO. "
+                   "Aplicación experimental, no certificación operativa.", className="small text-muted"),
+            dbc.Row([
+                dbc.Col([html.Img(src=dash.get_asset_url(archivo), className="ilustracion panel-contexto", alt=alt),
+                         html.Div(pie, className="ilustracion-pie text-center")], md=4, className="mb-2")
+                for archivo, pie, alt in [
+                    ("contexto_rgb.webp", "01 · Imagen RGB",
+                     "Puerta de un contenedor con un rótulo rojo en rombo, clase 3, número 1203"),
+                    ("contexto_mascara.png", "02 · Máscara binaria",
+                     "Máscara en blanco sobre negro: solo el rombo del rótulo"),
+                    ("contexto_superposicion.webp", "03 · Superposición",
+                     "La misma foto con la máscara del rótulo superpuesta en verde"),
+                ]
+            ]),
+            html.P("Ilustración sintética, no pertenece a HAZMAT-13; la máscara está trazada a mano y no es una salida del "
+                   "modelo. Las fotografías del conjunto no se muestran porque su licencia no permite redistribuirlas.",
                    className="ilustracion-pie text-center mb-0"),
         ]), className="mb-3"),
         dbc.Row([

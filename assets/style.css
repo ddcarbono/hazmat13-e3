@@ -51,3 +51,5 @@ a:focus-visible, button:focus-visible, .nav-link:focus-visible { outline: 3px so
 .grupo-kpi { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--verde); font-weight: 700;
   border-bottom: 2px solid var(--oro); margin-bottom: .5rem; padding-bottom: .15rem; }
 .formula { font-family: ui-monospace, Consolas, monospace; font-size: .92rem; background: #F2EFE6; border-left: 3px solid var(--verde); padding: .5rem .75rem; margin-bottom: .3rem; white-space: pre-wrap; color: inherit; }
+.panel-contexto { border-radius: 4px; height: 230px; object-fit: contain; background: #111; }
+.portada-foto { border-radius: 4px; max-height: 300px; object-fit: cover; }

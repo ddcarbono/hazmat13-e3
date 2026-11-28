@@ -286,14 +286,16 @@ def fig_dice_ic(red: pd.DataFrame, base: pd.Series | None = None) -> go.Figure:
 
 def fig_pareto(red: pd.DataFrame) -> go.Figure:
     f = _fig("Frontera de Pareto: Dice de prueba frente a parámetros", "Parámetros entrenables (escala logarítmica)",
-             "Dice de etiqueta en prueba", alto=430)
+             "Dice de etiqueta en prueba", alto=560)
     fr = D.frontera_pareto(red)
     on = red[red.modelo.isin(fr)].sort_values("parametros")
     f.add_trace(go.Scatter(x=on.parametros, y=on.dice_test, mode="lines", name="Frontera de Pareto",
                            line=dict(color=VINO, dash="dash", width=2, shape="hv"), hoverinfo="skip"))
     for fam, g in red.groupby("familia"):
         f.add_trace(go.Scatter(
-            x=g.parametros, y=g.dice_test, mode="markers+text", name=fam, text=g.nombre, textposition="top center",
+            x=g.parametros, y=g.dice_test, mode="markers+text", name=fam, text=g.nombre,
+            # U-Net compacta y FCN compacta quedan casi en el mismo punto: la etiqueta de U-Net va debajo.
+            textposition=["bottom center" if m == "unet" else "top center" for m in g.modelo],
             textfont=dict(size=10), marker=dict(size=12, symbol=FAMILIA_SIMBOLO.get(fam, "circle"),
                                                 color=[VINO if m in fr else AZUL for m in g.modelo],
                                                 line=dict(color="white", width=1)),
@@ -301,7 +303,12 @@ def fig_pareto(red: pd.DataFrame) -> go.Figure:
             hovertemplate="%{text}<br>Parámetros = %{x:,}<br>Dice = %{y:.4f}<br>IC95 [%{customdata[0]:.4f}; %{customdata[1]:.4f}]"
                           "<br>En la frontera: %{customdata[2]}<extra></extra>"))
     f.update_xaxes(type="log")
-    f.update_layout(legend=dict(orientation="h", y=-0.28, x=0), margin=dict(l=60, r=20, t=70, b=120))
+    f.update_yaxes(title_standoff=14)
+    # Leyenda debajo del título del eje x (yanchor top): con y=-0.28 sin ancla se encimaba con él.
+    # En media columna la leyenda horizontal caía a una entrada por fila: dos columnas fijas (entrywidth 0,5).
+    f.update_layout(legend=dict(orientation="h", yanchor="top", y=-0.2, x=0, entrywidth=0.5, entrywidthmode="fraction",
+                                font=dict(size=10)),
+                    margin=dict(l=75, r=20, t=70, b=170))
     return f
 
 
