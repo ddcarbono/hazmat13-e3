@@ -1,0 +1,63 @@
+# Segmentación de rótulos de mercancías peligrosas (HAZMAT-13): dashboard
+
+**Autores:** Daniel Carbonó y Luis Pérez.
+Curso de Deep Learning, Maestría en Estadística Aplicada, Universidad del Norte, 2026. Entregable 3.
+
+- **Dashboard:** https://hazmat13-e3.onrender.com (Render, plan gratuito: la primera visita tras un rato sin uso tarda
+  unos 30 a 60 s).
+- **Repositorio del proyecto (código, libro, entrenamiento):** https://github.com/luisperez03/Deep_Learning_IMO
+
+## Qué es
+
+Dashboard Dash del proyecto: benchmark de diez redes de segmentación binaria del rótulo de peligro en HAZMAT-13 y el
+modelo original UNet-AT. Tres páginas:
+
+| Página | Contenido |
+|---|---|
+| **Contexto** | problema y relevancia, Data Card, preguntas de investigación, diagrama del proceso, limitaciones y ética |
+| **EDA** | filtros globales; área del rótulo y desbalance de píxeles; categorías; intensidades; calidad de datos; cambio de distribución entre particiones; explorador de variables |
+| **Modelos** | tabla del benchmark, Pareto, rangos con diferencia crítica, piloto por tamaño, avance del modelo original, predicción en vivo y diagnóstico por caso |
+
+No entrena nada. Lee las tablas de `data/` (generadas en el repositorio del proyecto) y sirve en CPU, con
+`onnxruntime`, las compactas FCN y U-Net de la arquitectura a0498 (`artifacts/`, con su `metadata.json` y la prueba de
+ida y vuelta en las 218 imágenes de validación).
+
+## Datos que no se publican
+
+Las fotografías y máscaras de HAZMAT-13 no se redistribuyen: el repositorio de origen es MIT, pero no declara la
+licencia de las imágenes. Por eso, en el sitio publicado no están la galería del EDA ni el comparador de test; la
+predicción en vivo funciona con una fotografía propia (PNG o JPG, hasta 5 MB), que se procesa en memoria y no se
+guarda. En local, esas dos funciones se conectan con variables de entorno:
+
+| Variable | Carpeta |
+|---|---|
+| `E3_DATOS_IMAGENES` | `VOC2012/JPEGImages` (galería del EDA) |
+| `E3_TEST_E2` | la carpeta del E2 que contiene `resultados/preentrenamiento/test.csv` y las máscaras binarias |
+| `E3_TEST_RAIZ` | la carpeta que contiene las rutas `image_path` del CSV |
+
+## Uso local
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-dev.txt     # en Linux: .venv/bin/python
+.venv/Scripts/python app.py                                    # http://127.0.0.1:8050 (o la variable PORT)
+.venv/Scripts/python -m pytest -q
+```
+
+## Despliegue
+
+Render construye el servicio con `render.yaml`: Python 3.11.9, `pip install -r requirements.txt` (versiones exactas) y
+`gunicorn app:server`. Cada push a `main` redespliega. GitHub Actions corre las pruebas con el mismo Python
+(`.github/workflows/ci.yml`); las que necesitan las fotografías se saltan.
+
+## Estructura
+
+| Ruta | Contenido |
+|---|---|
+| `app.py` | Aplicación Dash multipágina; producción con `gunicorn app:server` |
+| `pages/` | `contexto.py`, `eda.py`, `modelos.py` |
+| `src/` | carga de datos (`data.py`), figuras (`plots.py`), componentes (`ui.py`), inferencia ONNX (`inference.py`) y comparador de test (`comparador_test.py`) |
+| `data/` | tabla maestra de experimentos y tablas livianas del EDA y del avance; `DATA_STATEMENT.md` |
+| `artifacts/` | `fcn/` y `unet/`: modelo ONNX y `metadata.json` |
+| `assets/` | estilos y ficha del modelo |
+| `tests/` | pruebas del tablero, de la tabla maestra y de la inferencia |

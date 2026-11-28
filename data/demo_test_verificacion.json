@@ -1,0 +1,66 @@
+{
+  "fecha": "2026-11-27",
+  "modelos": [
+    {
+      "modelo": "deeplabv3plus",
+      "semilla": 23,
+      "arquitectura": "E2 hist\u00f3rico",
+      "casos": 218
+    },
+    {
+      "modelo": "fcn",
+      "semilla": 53,
+      "arquitectura": "a0498",
+      "casos": 218
+    },
+    {
+      "modelo": "pidnet_s",
+      "semilla": 23,
+      "arquitectura": "E2 hist\u00f3rico",
+      "casos": 218
+    },
+    {
+      "modelo": "segformer_b0",
+      "semilla": 37,
+      "arquitectura": "E2 hist\u00f3rico",
+      "casos": 218
+    },
+    {
+      "modelo": "segnet",
+      "semilla": 71,
+      "arquitectura": "a0498",
+      "casos": 218
+    },
+    {
+      "modelo": "segnext_t",
+      "semilla": 53,
+      "arquitectura": "E2 hist\u00f3rico",
+      "casos": 218
+    },
+    {
+      "modelo": "transunet_2d",
+      "semilla": 11,
+      "arquitectura": "E2 hist\u00f3rico",
+      "casos": 218
+    },
+    {
+      "modelo": "unet",
+      "semilla": 53,
+      "arquitectura": "a0498",
+      "casos": 218
+    },
+    {
+      "modelo": "unetplusplus",
+      "semilla": 53,
+      "arquitectura": "E2 hist\u00f3rico",
+      "casos": 218
+    },
+    {
+      "modelo": "original",
+      "semilla": 11,
+      "arquitectura": "UNet-AT \u00b7 C1+C2",
+      "casos": 218
+    }
+  ],
+  "total_mascaras": 2180
+}
