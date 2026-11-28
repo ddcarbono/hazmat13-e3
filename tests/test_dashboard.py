@@ -125,3 +125,15 @@ def test_sin_torch_y_cache_de_sesiones():
     assert "torch" not in req and "onnxruntime==" in req and "gunicorn==" in req
     r = (E3 / "render.yaml").read_text()
     assert "gunicorn app:server --workers 1 --threads 2 --timeout 120" in r and "3.11.9" in r
+
+
+def test_formulacion_en_modelos():
+    """La pestaña del original muestra la formulación y el benchmark la fórmula del Dice (texto, sin MathJax)."""
+    from src import formulacion
+    texto = json.dumps(formulacion.tarjeta_formulacion().to_plotly_json(), cls=PlotlyJSONEncoder, ensure_ascii=False)
+    for clave in ("2·|A ∩ B| / (|A| + |B|)", "IoU", "σ(k·(P − T))", "5·Ls + 10·Lt + Lb", "φ(g) = g² / (g² + g0²)",
+                  "d = ρ( M(K′, d) )", "δ = 0,02", "0,147"):
+        assert clave in texto, clave
+    modelos = dash.page_registry["pages.modelos"]["layout"]()
+    plano = json.dumps(modelos.to_plotly_json(), cls=PlotlyJSONEncoder, ensure_ascii=False)
+    assert plano.count("2·|A ∩ B| / (|A| + |B|)") == 2

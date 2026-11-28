@@ -9,7 +9,7 @@ from dash import Input, Output, State, callback, dash_table, dcc, html
 from dash.dash_table.Format import Format, Group, Scheme
 
 from src import data as D
-from src import inference, plots, ui, comparador_test, validacion
+from src import inference, plots, ui, comparador_test, validacion, formulacion
 
 dash.register_page(__name__, path="/modelos", name="Modelos", order=2, title="Modelos | HAZMAT-13")
 
@@ -144,6 +144,7 @@ def layout():
         ui.grafico("g-dice-ic", plots.fig_dice_ic(red, base)),
         ui.interpretacion("Los intervalos de las cuatro primeras redes se solapan ampliamente: el orden de sus medias no "
                           "establece diferencias claras. El baseline clásico queda por debajo de las diez redes."),
+        formulacion.formula_dice(),
         html.H5("Tabla detallada", className="mt-3"),
         dbc.RadioItems(id="vista-tabla", inline=True, value="desempeno", className="mb-2",
                        options=[{"label": "Desempeño", "value": "desempeno"},
@@ -227,6 +228,7 @@ def original_layout():
                 html.P("Se refuta si falla H1a o H1b. El test todavía no se ha evaluado.", className="text-muted small mb-0")),
                 lg=6),
         ]),
+        html.Div(ui.tarjeta("Formulación", formulacion.tarjeta_formulacion()), className="mt-3"),
         avance_colab_layout(),
         ui.grafico("g-curvas-original", validacion.fig_curvas()),
         ui.interpretacion("Las dos curvas usan la misma receta y las mismas semillas. Casi coinciden en las primeras "

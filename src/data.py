@@ -23,8 +23,8 @@ BASE = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE / "data"
 TABLA_MAESTRA = DATA_DIR / "tabla_maestra.csv"
 
-VERSION = "0.3.0 (publicada en Render)"
-FECHA = "2026-11-27"
+VERSION = "0.3.1 (publicada en Render)"
+FECHA = "2026-11-28"
 MODEL_CARD_URL = os.environ.get(
     "E3_MODEL_CARD_URL", "/assets/ficha_modelo.html")
 

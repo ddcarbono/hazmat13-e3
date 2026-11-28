@@ -50,3 +50,4 @@ a:focus-visible, button:focus-visible, .nav-link:focus-visible { outline: 3px so
 .antetitulo { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--oro); font-weight: 700; }
 .grupo-kpi { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--verde); font-weight: 700;
   border-bottom: 2px solid var(--oro); margin-bottom: .5rem; padding-bottom: .15rem; }
+.formula { font-family: ui-monospace, Consolas, monospace; font-size: .92rem; background: #F2EFE6; border-left: 3px solid var(--verde); padding: .5rem .75rem; margin-bottom: .3rem; white-space: pre-wrap; color: inherit; }

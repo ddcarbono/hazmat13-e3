@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si usa este tablero, cítelo con estos metadatos."
 title: "HAZMAT-13 E3: dashboard del benchmark de segmentación y del modelo original UNet-AT"
 type: software
-version: "0.3.0"
+version: "0.3.1"
 date-released: "2026-11-27"
 authors:
   - family-names: "Carbonó Domínguez"
