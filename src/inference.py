@@ -175,3 +175,63 @@ def predecir(modelo: str, raw: bytes) -> dict:
             'mensaje': f"{meta.get('arquitectura', 'E2 histórico')}, semilla {meta['semilla']}; "
                        f"inferencia CPU {ms:.1f} ms. Umbral 0,5; probabilidades sin calibración",
             'arquitectura': meta.get('arquitectura'), 'semilla': meta['semilla']}
+
+
+PARCHE = 32  # lado del parche de oclusión en el lienzo de 256 px: rejilla de 8 x 8
+
+
+def atribucion_oclusion(modelo: str, raw: bytes, parche: int = PARCHE) -> dict:
+    """Explicación local por oclusión (Zeiler y Fergus, 2014), sin gradientes: sirve con el ONNX tal cual.
+
+    Se tapa cada parche del lienzo con el valor del relleno (0 tras normalizar, el gris medio de entrenamiento) y se
+    mide cuánto cae la evidencia del modelo: la media de la probabilidad dentro de la máscara predicha sin tapar (o
+    de toda la imagen si la máscara sale vacía). Importancia del parche = evidencia original − evidencia tapada;
+    positiva si el parche sostenía la predicción. Solo se recorren los parches que tocan la foto (no el relleno).
+    Coste: una inferencia por parche (hasta 64)."""
+    sesion = _sesion(modelo)
+    if sesion is None:
+        return {'estado': 'pendiente', 'mensaje': 'Sin artefacto verificado para este modelo'}
+    from PIL import Image
+    entrada, (x0, y0, x1, y1) = preprocesar(raw)
+    nombre = sesion.get_inputs()[0].name
+    inicio = time.perf_counter()
+    prob = sesion.run(None, {nombre: entrada})[0][0, 0]
+    zona = prob >= 0.5
+    if not zona[y0:y1, x0:x1].any():
+        zona = np.zeros_like(zona)
+        zona[y0:y1, x0:x1] = True
+    ref = float(prob[zona].mean())
+    n = LADO // parche
+    imp = np.full((n, n), np.nan, np.float32)
+    for i in range(n):
+        for j in range(n):
+            ya, yb, xa, xb = i * parche, (i + 1) * parche, j * parche, (j + 1) * parche
+            if yb <= y0 or ya >= y1 or xb <= x0 or xa >= x1:
+                continue
+            tapada = entrada.copy()
+            tapada[:, :, ya:yb, xa:xb] = 0.0
+            p = sesion.run(None, {nombre: tapada})[0][0, 0]
+            imp[i, j] = ref - float(p[zona].mean())
+    ms = (time.perf_counter() - inicio) * 1000
+    if not np.isfinite(imp[~np.isnan(imp)]).all():
+        raise ValueError('Atribución inválida')
+    escala = float(np.nanmax(np.abs(imp))) if np.isfinite(imp).any() else 0.0
+    mapa = np.zeros((LADO, LADO), np.float32)
+    if escala > 0:
+        mapa = np.kron(np.nan_to_num(np.clip(imp, 0, None)) / escala, np.ones((parche, parche), np.float32))
+    mapa = mapa[y0:y1, x0:x1]
+    with Image.open(io.BytesIO(raw)) as imagen:
+        imagen = imagen.convert('RGB')
+        m = Image.fromarray((mapa * 255).astype(np.uint8)).resize(imagen.size, Image.Resampling.BILINEAR)
+        a = (np.asarray(m, np.float32) / 255.0)[..., None]
+        base = np.asarray(imagen, np.float32)
+        gris = base.mean(axis=2, keepdims=True).repeat(3, axis=2)
+        color = np.array([220, 40, 30], np.float32)
+        salida = (0.6 * gris + 0.4 * base) * (1 - 0.7 * a) + color * 0.7 * a
+    buffer = io.BytesIO()
+    Image.fromarray(np.clip(salida, 0, 255).astype(np.uint8)).save(buffer, format='PNG')
+    validos = imp[np.isfinite(imp)]
+    return {'estado': 'ok', 'modelo': modelo, 'latencia_ms': ms, 'parches': int(validos.size),
+            'evidencia': ref, 'max_caida': float(validos.max()) if validos.size else 0.0,
+            'parches_negativos': int((validos < 0).sum()),
+            'mapa': 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')}

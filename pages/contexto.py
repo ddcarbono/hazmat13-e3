@@ -48,8 +48,17 @@ def layout():
                    "al test son exploratorios.", className="text-muted"),
         html.Hr(),
         html.H6("Modelo original (Entregable 3)"),
-        ui.pendiente("Pregunta, hipótesis y criterio de decisión del modelo original: se completan al congelar el protocolo "
-                     "(bloque C del plan)."),
+        _tabla([
+            ["RQ5", "¿UNet-AT supera a cada una de las diez redes en Dice por grupo de test?",
+             "Wilcoxon, bootstrap pareado y t, con Holm sobre 10 contrastes; supera si el mayor p ajustado < 0,05, "
+             "Δ ≥ 0,02, |δ de Cliff| ≥ 0,147 e IC 95 % > 0"],
+            ["H1a", "¿C1 + C2 suben el Dice de la base DBNet en el tercil de rótulos chicos?",
+             "Superioridad de al menos δ = 0,02 en el tercil chico (mismas tres pruebas)"],
+            ["H1b", "¿Sin perder en el resto?", "No inferioridad: límite inferior del IC 90 % bootstrap > −0,02 en los 122 grupos"],
+        ], ["Id.", "Pregunta", "Hipótesis o criterio"]),
+        html.Small("Protocolo congelado con la etiqueta e3-protocolo-v2 antes de entrenar. Validación (10 semillas por "
+                   "brazo): UNet-AT 0,786 ± 0,019 frente a su base DBNet 0,808 ± 0,011 (Δ = −0,021). En validación no hay "
+                   "evidencia de mejora; el contraste confirmatorio en test sigue sin evaluarse.", className="text-muted"),
     )
 
     ficha = ui.tarjeta(
@@ -58,7 +67,7 @@ def layout():
             ["Fuente", "Laboratorio MRL-AMRL, Universidad Azad de Qazvin (Irán), con la Universidad de Leeds; "
                        "Sharifi, Zibaei y Rezaei (2021), Machine Learning with Applications, 100104"],
             ["Licencia", "El repositorio es MIT; la licencia de las imágenes y anotaciones no está declarada. "
-                         "Por eso este sitio no redistribuye imágenes. Consulta a los autores: pendiente de respuesta."],
+                         "Por eso este sitio no redistribuye imágenes."],
             ["Tamaño (n)", f"1.685 fotografías; 1.451 pares elegibles: {D.fmt_miles(pi['train'])} entrenamiento, "
                            f"{pi['val']} validación, {pi['test']} prueba (122 grupos de similitud en validación y prueba)"],
             ["Variable objetivo", "Máscara binaria: unión de las máscaras de las 13 categorías de peligro (1 = rótulo, 0 = fondo); "
@@ -98,20 +107,20 @@ def layout():
                                            html.Div(f"{len(D.redes())} × 5", className="kpi-valor"),
                                            html.Small("50 corridas en el E2")])), md=3, sm=6, className="mb-3"),
             dbc.Col(dbc.Card(dbc.CardBody([html.Div("Modelo original", className="kpi-etiqueta"),
-                                           html.Div("pendiente", className="kpi-valor"),
-                                           html.Small("sin cifras hasta congelar el protocolo")])), md=3, sm=6, className="mb-3"),
+                                           html.Div(D.fmt(D.fila("original").dice_val), className="kpi-valor"),
+                                           html.Small("Dice de validación, 10 semillas; test sin evaluar")])), md=3, sm=6, className="mb-3"),
         ]),
         dbc.Row([dbc.Col(problema, lg=6), dbc.Col(ficha, lg=6)]),
         dbc.Row([dbc.Col(preguntas, lg=12)]),
-        ui.seccion("Pipeline", "De la fotografía a esta aplicación. El recuadro punteado indica un paso pendiente."),
+        ui.seccion("Pipeline", "De la fotografía a esta aplicación."),
         ui.grafico("g-pipeline", plots.fig_pipeline()),
-        ui.interpretacion("Los pasos 1 a 6 corresponden a resultados del Entregable 2; la exportación a ONNX habilita la "
+        ui.interpretacion("Los pasos 1 a 6 vienen del Entregable 2, con UNet-AT entrenado en el Entregable 3; la exportación a ONNX habilita la "
                           "predicción en vivo de la página Modelos."),
         dbc.Row([dbc.Col(limites, lg=8),
                  dbc.Col(ui.tarjeta("Autores, versión y fecha",
                                     html.P(f"Versión {D.VERSION}", className="mb-1"),
                                     html.P(f"Fecha: {D.FECHA}", className="mb-1"),
-                                    html.P("Autores: por completar antes de la entrega.", className="mb-1"),
+                                    html.P("Autores: Daniel Carbonó y Luis Pérez.", className="mb-1"),
                                     html.P("Trazabilidad: las cifras provienen de data/tabla_maestra.csv, generada por "
                                            "experiments/generar_tabla_maestra.py a partir de los resultados del E2.",
                                            className="text-muted small mb-0")), lg=4)]),

@@ -16,7 +16,7 @@ modelo original UNet-AT. Tres páginas:
 |---|---|
 | **Contexto** | problema y relevancia, Data Card, preguntas de investigación, diagrama del proceso, limitaciones y ética |
 | **EDA** | filtros globales; área del rótulo y desbalance de píxeles; categorías; intensidades; calidad de datos; cambio de distribución entre particiones; explorador de variables |
-| **Modelos** | tabla del benchmark, Pareto, rangos con diferencia crítica, piloto por tamaño, avance del modelo original, predicción en vivo y diagnóstico por caso |
+| **Modelos** | cuatro pestañas: 1) benchmark (tabla, IC, Pareto, diferencia crítica, Dice por tamaño); 2) modelo original UNet-AT (mecanismo, hipótesis congelada, validación de 10 semillas, curvas); 3) validación estadística (diferencias pareadas por semilla, Wilcoxon exacto, IC bootstrap, potencia y MDD); 4) predicción en vivo con explicación local por oclusión, diagnóstico por caso y comparador de test |
 
 No entrena nada. Lee las tablas de `data/` (generadas en el repositorio del proyecto) y sirve en CPU, con
 `onnxruntime`, las compactas FCN y U-Net de la arquitectura a0498 (`artifacts/`, con su `metadata.json` y la prueba de
@@ -60,4 +60,5 @@ Render construye el servicio con `render.yaml`: Python 3.11.9, `pip install -r r
 | `data/` | tabla maestra de experimentos y tablas livianas del EDA y del avance; `DATA_STATEMENT.md` |
 | `artifacts/` | `fcn/` y `unet/`: modelo ONNX y `metadata.json` |
 | `assets/` | estilos y ficha del modelo |
-| `tests/` | pruebas del tablero, de la tabla maestra y de la inferencia |
+| `tests/` | pruebas del tablero, de la tabla maestra, de la inferencia, de la validación y de la explicación |
+| `scripts/` | `prueba_humo.py` (prueba de humo del servicio publicado), `actualizar_fila_original.py`, `textos_cierre_e3.py` |

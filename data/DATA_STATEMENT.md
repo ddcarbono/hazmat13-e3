@@ -28,8 +28,8 @@ y máscara están en `resultados/preentrenamiento/freeze_manifest.json` del repo
 
 - El repositorio de los autores tiene licencia MIT para «the Software». **No se puede extender con certeza a las
   imágenes ni a las anotaciones**, y la titularidad de las imágenes provenientes de competencias no está documentada.
-- **Licencia sin confirmar.** Pendiente: correo a los autores pidiendo aclarar la licencia de los datos, la titularidad
-  y las condiciones de redistribución. No se ha enviado.
+- **Licencia sin confirmar.** El repositorio de origen es MIT, pero no declara la licencia de las imágenes ni de las
+  anotaciones. No se consultó a los autores; se trata como no redistribuible.
 - Mientras tanto: uso para investigación y docencia con atribución y cita; no se redistribuyen imágenes, máscaras ni
   cajas (el dashboard exige una ruta local para la galería).
 

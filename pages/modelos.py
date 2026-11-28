@@ -7,7 +7,7 @@ from dash import Input, Output, State, callback, dash_table, dcc, html
 from dash.dash_table.Format import Format, Group, Scheme
 
 from src import data as D
-from src import inference, plots, ui, comparador_test
+from src import inference, plots, ui, comparador_test, validacion
 
 dash.register_page(__name__, path="/modelos", name="Modelos", order=2, title="Modelos | HAZMAT-13")
 
@@ -25,9 +25,9 @@ def datos_tabla() -> list[dict]:
         base = r.tipo == "baseline"
 
         def v(x, dec=None, ausente="n/d"):
-            if orig:
-                return "pendiente"
             if x != x:  # NaN
+                if orig:
+                    return "pendiente"
                 return ausente
             return round(float(x), dec) if dec is not None else x
 
@@ -92,6 +92,8 @@ def layout():
         dcc.Dropdown(id="sel-modelo-vivo", options=opciones, value="fcn", clearable=False, className="mb-2"),
         dcc.Upload(id="upload", children=html.Div(["Arrastre una imagen o ", html.A("seleccione un archivo")]),
                    className="zona-carga", multiple=False, accept="image/png,image/jpeg"),
+        dbc.Checklist(id="sel-atribucion", options=[{"label": " Explicar la predicción (mapa de oclusión, de 5 a 20 s)",
+                                                       "value": "oclusion"}], value=[], switch=True, className="mt-2 small"),
         dcc.Loading(html.Div(id="salida-prediccion", className="mt-3")),
     )
 
@@ -113,15 +115,8 @@ def layout():
                 html.A("comparador aleatorio de test", href="#comparador-test"), " de esta página."]),
     )
 
-    original = avance_colab_layout()
-
-    return html.Div([
-        html.H1("Modelos", className="mt-3"),
-        html.P("Diez redes del Entregable 2 evaluadas en prueba con cinco semillas, más el baseline clásico como referente y la fila del modelo original.",
-               className="lead"),
-        comparador_layout(),
-        original,
-        ui.seccion("Resultados históricos del E2"),
+    benchmark = html.Div([
+        ui.seccion("Benchmark de diez redes (E2)", "Resultados de prueba con cinco semillas; el original solo tiene validación."),
         tabla,
         html.Small("Dice de etiqueta, promediado por imagen, grupo y semilla. IC95 remuestreando 122 grupos con semillas fijas. "
                    "Latencia: mediana con lote 1 y entrada 256 × 256 en CPU AMD Ryzen 5 PRO 6650U y en GPU; no es un benchmark de FPS. "
@@ -143,7 +138,10 @@ def layout():
         dbc.Row([dbc.Col([ui.grafico("g-limitacion", plots.fig_limitacion(D.limitacion_area())),
                           ui.interpretacion("El gráfico compara el Dice por tamaño en validación. La sensibilidad a los rótulos "
                                             "pequeños motiva el modelo original; su magnitud varía entre redes.")], lg=12)]),
-        ui.seccion("Predicción y diagnóstico"),
+    ])
+
+    vivo = html.Div([
+        ui.seccion("Predicción en vivo y diagnóstico"),
         dbc.Alert('FCN y U-Net en vivo usan la arquitectura a0498 seleccionada posteriormente; SegNet tiene un respaldo fuera de la aplicación. '
                   'La tabla de prueba anterior corresponde a las arquitecturas históricas. '
                   'La nueva selección se informa abajo por validación, sin atribuirle resultados de test antiguos.', color='info'),
@@ -151,7 +149,87 @@ def layout():
                              columns=[{'name': c, 'id': c} for c in ['Modelo', 'Arquitectura', 'Semilla',
                                       'Dice val. media 5 semillas', 'Dice val. artefacto', 'Estado']],
                              style_table={'overflowX': 'auto'}, style_cell={'padding': '6px', 'textAlign': 'left'}),
-        dbc.Row([dbc.Col(prediccion, lg=5), dbc.Col(diagnostico, lg=7)]),
+        dbc.Row([dbc.Col(prediccion, lg=5), dbc.Col(diagnostico, lg=7)], className="mt-3"),
+        comparador_layout(),
+    ])
+
+    return html.Div([
+        html.H1("Modelos", className="mt-3"),
+        html.P("Benchmark de diez redes, modelo original UNet-AT, su validación estadística y la predicción en vivo.",
+               className="lead"),
+        dbc.Tabs([
+            dbc.Tab(benchmark, label="1. Benchmark", tab_id="tab-benchmark"),
+            dbc.Tab(original_layout(), label="2. Modelo original", tab_id="tab-original"),
+            dbc.Tab(validacion_layout(), label="3. Validación estadística", tab_id="tab-validacion"),
+            dbc.Tab(vivo, label="4. Predicción en vivo", tab_id="tab-vivo"),
+        ], id="tabs-modelos", active_tab="tab-benchmark", className="mt-2 mb-3"),
+    ])
+
+
+def original_layout():
+    return html.Div([
+        ui.seccion("Modelo original: UNet-AT", "Esqueleto de la U-Net compacta con la representación de DBNet y dos reglas propias."),
+        dbc.Row([
+            dbc.Col(ui.tarjeta("Qué cambia",
+                html.Ul([
+                    html.Li("Base: U-Net compacta del E2 (16, 32 y 64 canales), desde cero, con las cabezas de probabilidad P "
+                            "y umbral T de DBNet y la binarización B = σ(k(P − T)), k = 50."),
+                    html.Li(["C1, encogimiento atenuado por grosor: el núcleo de un rótulo delgado se encoge menos, para que "
+                             "no quede más fino que el paso del mapa más profundo (g0 = 4 px)."]),
+                    html.Li("C2, expansión consistente: en inferencia, la distancia de expansión se obtiene como punto fijo "
+                            "de la misma regla que encogió el núcleo, sin cabeza adicional."),
+                    html.Li("118.290 parámetros: 17 más que la U-Net compacta, para que una ventaja no venga de capacidad."),
+                ], className="mb-0")), lg=6),
+            dbc.Col(ui.tarjeta("Hipótesis congelada (e3-protocolo-v2)",
+                html.P("C1 hace que el núcleo de los rótulos pequeños no sea más delgado que el paso del mapa más profundo, "
+                       "y C2 evita que eso cueste borde. UNet-AT sube el Dice por grupo de su base en el tercil chico de "
+                       "test en al menos δ = 0,02 (H1a) sin bajarlo más de δ en los 122 grupos (H1b)."),
+                html.P("Se refuta si falla H1a o H1b. El test todavía no se ha evaluado.", className="text-muted small mb-0")),
+                lg=6),
+        ]),
+        avance_colab_layout(),
+        ui.grafico("g-curvas-original", validacion.fig_curvas()),
+        ui.interpretacion("Las dos curvas usan la misma receta y las mismas semillas. Casi coinciden en las primeras "
+                          "épocas; la separación aparece después, cuando la base alcanza máximos más altos."),
+    ])
+
+
+def validacion_layout():
+    s = validacion.resumen()
+    lo, hi = s["ic95"]
+    tarjetas = [("Δ medio (UNet-AT − base)", f"{s['media_d']:+.4f}".replace(".", ","), f"{s['n']} semillas pareadas"),
+                ("IC 95 % bootstrap", f"[{lo:+.3f}; {hi:+.3f}]".replace(".", ","), "remuestreo de semillas"),
+                ("Wilcoxon exacto", f"p = {s['p_wilcoxon']:.3f}".replace(".", ","), f"W+ = {s['w_mas']:.0f}; bilateral"),
+                ("Semillas a favor", f"{s['gana_at']} de {s['n']}", f"dz = {s['dz']:.2f}".replace(".", ","))]
+    kpis = dbc.Row([dbc.Col(dbc.Card(dbc.CardBody([html.Div(t, className="kpi-etiqueta"), html.Div(v, className="kpi-valor"),
+                                                   html.Small(c)])), md=3, sm=6, className="mb-3") for t, v, c in tarjetas])
+    no_inf = "cumple" if s["ic90_inf"] > -0.02 else "no cumple"
+    return html.Div([
+        ui.seccion("Validación estadística del original", "Diez semillas por brazo; mejor Dice de validación por corrida."),
+        kpis,
+        dbc.Row([dbc.Col(ui.grafico("g-pareadas", validacion.fig_pareadas()), lg=6),
+                 dbc.Col(ui.grafico("g-diferencias", validacion.fig_diferencias()), lg=6)]),
+        ui.interpretacion(
+            f"UNet-AT queda por debajo de su base en {s['n'] - s['gana_at']} de las {s['n']} semillas: Δ medio "
+            f"{D.fmt(s['media_d'])}, con IC 95 % de "
+            f"{D.fmt(lo)} a {D.fmt(hi)} y Wilcoxon exacto p = {D.fmt(s['p_wilcoxon'], 3)}. El límite inferior del IC 90 % "
+            f"({D.fmt(s['ic90_inf'])}) {no_inf} el margen de no inferioridad −0,02. En validación, el original rinde "
+            "menos que su base en conjunto; el contraste preregistrado (tercil chico, por grupo, en test) sigue sin evaluarse y puede "
+            "contradecir o confirmar esta lectura."),
+        dbc.Alert("Unidad de análisis: la semilla. La validación sirvió para elegir la época de cada corrida, así que estas "
+                  "cifras son optimistas para ambos brazos por igual; no sustituyen la evaluación en test.",
+                  color="light", className="py-2"),
+        ui.seccion("Potencia del diseño con 10 semillas",
+                   "Calculada antes de entrenar (experiments/potencia_e3.py), con las cinco semillas del E2 y la U-Net "
+                   "compacta como esqueleto."),
+        dash_table.DataTable(data=validacion.tabla_potencia(),
+                             columns=[{"name": c, "id": c} for c in validacion.tabla_potencia()[0]],
+                             sort_action="native", style_table={"overflowX": "auto"},
+                             style_cell={"padding": "6px", "textAlign": "left", "fontSize": "13px"},
+                             style_header={"fontWeight": "700", "backgroundColor": "#EEF2F6"}),
+        ui.interpretacion("MDD: diferencia mínima detectable con α ajustado por Holm (peor caso, z = 2,807) y potencia 0,90. "
+                          "Con 10 semillas, varios contrastes no alcanzan la potencia pedida: un resultado no significativo "
+                          "se lee como ausencia de evidencia, no como evidencia de ausencia."),
     ])
 
 
@@ -241,8 +319,8 @@ def comparar_test(ident,models):
 
 
 @callback(Output("salida-prediccion", "children"), Input("upload", "contents"), Input("sel-modelo-vivo", "value"),
-          State("upload", "filename"))
-def predecir(contents, modelo, filename):
+          Input("sel-atribucion", "value"), State("upload", "filename"))
+def predecir(contents, modelo, atribucion, filename):
     if not contents:
         return dbc.Alert("Aún no se ha cargado ninguna imagen.", color="light", className="py-2")
     ok, msg, raw = inference.validar_archivo(contents, filename)
@@ -268,7 +346,28 @@ def predecir(contents, modelo, filename):
         out.append(html.Small('Esta predicción usa el artefacto indicado arriba. Las tablas de prueba siguen mostrando '
                               'el benchmark histórico E2; sus cifras no evalúan la nueva arquitectura a0498.',
                               className='text-muted d-block mt-2'))
+        if atribucion and 'oclusion' in atribucion:
+            out.append(_explicacion(modelo, raw))
     return out
+
+
+def _explicacion(modelo, raw):
+    try:
+        ex = inference.atribucion_oclusion(modelo, raw)
+    except Exception:  # noqa: BLE001
+        return dbc.Alert('No se pudo calcular el mapa de atribución.', color='warning', className='py-2 mt-2')
+    if ex['estado'] != 'ok':
+        return dbc.Alert(ex['mensaje'], color='light', className='py-2 mt-2')
+    return html.Div([
+        html.H6('Explicación local: mapa de oclusión', className='mt-3'),
+        html.Img(src=ex['mapa'], alt='Mapa de atribución por oclusión superpuesto a la imagen', className='img-fluid rounded',
+                 style={'maxHeight': '360px'}),
+        html.Small(f"Rojo intenso: zonas que, al taparse con gris, más bajan la probabilidad media dentro de la máscara "
+                   f"predicha (caída máxima {D.fmt(ex['max_caida'], 3)} sobre {D.fmt(ex['evidencia'], 3)}). {ex['parches']} parches de "
+                   f"32 × 32 px del lienzo de 256; {ex['parches_negativos']} subieron la evidencia al taparse. "
+                   f"{D.fmt(ex['latencia_ms'] / 1000, 1)} s en CPU. Muestra en qué se apoya el modelo, no si acierta.",
+                   className='text-muted d-block mt-1'),
+    ])
 
 
 @callback(Output("g-dice-caso", "figure"), Output("t-dice-caso", "children"), Output("g-dice-area", "figure"),

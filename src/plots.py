@@ -241,9 +241,9 @@ def fig_pipeline() -> go.Figure:
     pasos = [("Fotografías", "1.685 JPG\nHAZMAT-13"), ("Control de calidad", "102 sin máscara\n132 en cuarentena"),
              ("Partición por grupos", "1.015 / 218 / 218\n(sin enlaces entre particiones)"),
              ("Preproceso", "Letterbox 256 px\nnormalización de train"),
-             ("Entrenamiento", "10 redes\nsemillas fijas\nBCE + Dice"),
+             ("Entrenamiento", "10 redes + UNet-AT\nsemillas fijas"),
              ("Evaluación", "Dice, IoU\nIC95 por grupos"),
-             ("Exportación", "ONNX\n(pendiente)"), ("Dashboard", "Contexto, EDA,\nModelos")]
+             ("Exportación", "ONNX FCN y U-Net\nida y vuelta verificada"), ("Dashboard", "Contexto, EDA,\nModelos")]
     f = go.Figure()
     n = len(pasos)
     f.update_layout(template="e3", title="Pipeline del proyecto, de la fotografía al dashboard", height=250,

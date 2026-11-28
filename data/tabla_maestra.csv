@@ -10,4 +10,4 @@ pidnet_s,PIDNet-S,Convolucional de tres ramas,red,0.7963,0.7937,0.0231,0.7526,0.
 segnext_t,SegNeXt-T,Convolucional con atención,red,0.7594,0.7792,0.0104,0.7406,0.8124,0.6813,4225121.0,3.1255,202.13,129.13,16.69,2.043,7.533,8.8,False,pendiente,5.0,122.0,medido en E2
 segformer_b0,SegFormer-B0,Transformer,red,0.7025,0.7053,0.0104,0.6613,0.7439,0.5945,3714401.0,3.4914,215.9,115.23,8.83,1.599,8.525,10.0,False,pendiente,5.0,122.0,medido en E2
 baseline_clasico,"Baseline clásico (HGB, 63 hojas)",Clásico (píxel a píxel),baseline,0.6533,0.6447,0.0022,0.6047,0.6824,,,,,,,,,,,pendiente,5.0,122.0,referente fuera de la familia
-original,Modelo original,pendiente,original,,,,,,,,,,,,,,,,pendiente,,,pendiente
+original,Modelo original,Original (DBNet + C1/C2),original,0.7862,,0.0192,,,,118290.0,,,,,4.523,,,,pendiente,10.0,,validación E3 (10 semillas); test sin evaluar

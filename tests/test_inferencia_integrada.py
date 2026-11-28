@@ -81,7 +81,8 @@ def test_callback_prediccion_http():
         'output': 'salida-prediccion.children',
         'outputs': {'id': 'salida-prediccion', 'property': 'children'},
         'inputs': [{'id': 'upload', 'property': 'contents', 'value': contents},
-                   {'id': 'sel-modelo-vivo', 'property': 'value', 'value': 'fcn'}],
+                   {'id': 'sel-modelo-vivo', 'property': 'value', 'value': 'fcn'},
+                  {'id': 'sel-atribucion', 'property': 'value', 'value': []}],
         'state': [{'id': 'upload', 'property': 'filename', 'value': 'imagen.jpg'}],
         'changedPropIds': ['sel-modelo-vivo.value']})
     assert respuesta.status_code == 200

@@ -11,6 +11,12 @@
     "RESUMEN.json": "d1eeb787ba65b5641538d12ba76bea1fd8a2670b30be0140ce95b565147c8df0",
     "resultados_e2.md": "7fa6326e049bac621b9b6f9d6ed8f21a28a4135cc397cffcfb0d1ce63a051f08"
   },
-  "tabla_maestra_sha256": "bfe3680f820071aad5ed8e461a8619f2007f8005ed0a28d8325a5f6d01909952",
-  "nota": "gflops: contador de operadores de PyTorch (entrada 1x3x256x256). Latencia: mediana en CPU AMD Ryzen 5 PRO 6650U (1 y 6 hilos) y en GPU; lote 1. VM-UNet no corre en CPU (requiere CUDA y mamba-ssm)."
+  "tabla_maestra_sha256": "2d69e330f7a36e659f711e877a2e40c181fec590d0d7db3677d0f637289a46f5",
+  "nota": "gflops: contador de operadores de PyTorch (entrada 1x3x256x256). Latencia: mediana en CPU AMD Ryzen 5 PRO 6650U (1 y 6 hilos) y en GPU; lote 1. VM-UNet no corre en CPU (requiere CUDA y mamba-ssm).",
+  "fila_original": {
+    "script": "scripts/actualizar_fila_original.py",
+    "fuente": "data/avance_colab.json",
+    "fuente_sha256": "819388b0a8b194039b98559093abe64cd57265524d8032312e320dafb6d519f9",
+    "alcance": "Mejor validación por corrida; selección de época. No evaluación confirmatoria de test."
+  }
 }

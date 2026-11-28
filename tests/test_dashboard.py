@@ -34,7 +34,7 @@ def test_tabla_maestra_es_la_fuente():
     assert len(D.redes()) == 10
     assert set(t.tipo) == {"red", "baseline", "original"}
     assert abs(D.fila("transunet_2d").dice_test - 0.8626) < 1e-9
-    assert D.fila("original").estado == "pendiente"
+    assert D.fila("original").estado.startswith("validación E3")
     assert (D.redes().calibracion_ece == "pendiente").all()
 
 
