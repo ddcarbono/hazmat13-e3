@@ -1,0 +1,56 @@
+{
+ "url": "https://hazmat13-e3.onrender.com",
+ "fecha_utc": "2026-11-28T04:08:49+00:00",
+ "aprobadas": 8,
+ "total": 8,
+ "resultados": [
+  {
+   "comprobacion": "página Contexto (/)",
+   "ok": true,
+   "detalle": "200 en 0.5 s",
+   "segundos": 0.53
+  },
+  {
+   "comprobacion": "página EDA (/eda)",
+   "ok": true,
+   "detalle": "200 en 0.4 s",
+   "segundos": 0.44
+  },
+  {
+   "comprobacion": "página Modelos (/modelos)",
+   "ok": true,
+   "detalle": "200 en 0.5 s",
+   "segundos": 0.46
+  },
+  {
+   "comprobacion": "layout y callbacks de Dash",
+   "ok": true,
+   "detalle": "layout 3321 B; 11 callbacks",
+   "segundos": 0.87
+  },
+  {
+   "comprobacion": "cabeceras de seguridad",
+   "ok": true,
+   "detalle": "nosniff, DENY, no-referrer",
+   "segundos": 0.46
+  },
+  {
+   "comprobacion": "predicción en vivo FCN a0498",
+   "ok": true,
+   "detalle": "máscara recibida en 1.2 s; ['Posible entrada fuera de dominio. ', 'R3: imagen casi uniforme (desviación de luminancia < 0,03).'] FCN compacta: a049",
+   "segundos": 1.28
+  },
+  {
+   "comprobacion": "predicción en vivo U-Net a0498",
+   "ok": true,
+   "detalle": "máscara recibida en 2.9 s; ['Posible entrada fuera de dominio. ', 'R3: imagen casi uniforme (desviación de luminancia < 0,03).'] U-Net compacta: a0",
+   "segundos": 3.01
+  },
+  {
+   "comprobacion": "rechazo de un archivo que no es imagen",
+   "ok": true,
+   "detalle": "rechazada sin error del servidor: Formato no admitido: solo PNG o JPG.",
+   "segundos": 0.42
+  }
+ ]
+}
