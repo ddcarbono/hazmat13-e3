@@ -131,7 +131,7 @@ def test_formulacion_en_modelos():
     """La pestaña del original muestra la formulación y el benchmark la fórmula del Dice (texto, sin MathJax)."""
     from src import formulacion
     texto = json.dumps(formulacion.tarjeta_formulacion().to_plotly_json(), cls=PlotlyJSONEncoder, ensure_ascii=False)
-    for clave in ("2·|A ∩ B| / (|A| + |B|)", "IoU", "Exhaustividad = VP / (VP + FN)", "VP / (VP + FP + FN)", "σ(k·(P − T))", "5·Ls + 10·Lt + Lb", "φ(g) = g² / (g² + g0²)",
+    for clave in ("2·|A ∩ B| / (|A| + |B|)", "IoU", "Exhaustividad = VP / (VP + FN)", "VP / (VP + FP + FN)", "índice de Jaccard", "IoU = 70 / 110 = 0,64", "σ(k·(P − T))", "5·Ls + 10·Lt + Lb", "φ(g) = g² / (g² + g0²)",
                   "d = ρ( M(K′, d) )", "δ = 0,02", "0,147"):
         assert clave in texto, clave
     modelos = dash.page_registry["pages.modelos"]["layout"]()

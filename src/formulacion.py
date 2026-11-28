@@ -20,8 +20,10 @@ METRICAS = [
      "VP: píxeles de rótulo bien marcados; FP: fondo marcado como rótulo; FN: rótulo sin marcar. La precisión dice qué "
      "fracción de lo marcado es rótulo y la exhaustividad qué fracción del rótulo se marcó; el F1 es su media armónica. "
      "Calculado sobre los píxeles de una imagen, el F1 es exactamente el Dice."),
-    ("IoU (intersección sobre unión)",
-     "IoU = |A ∩ B| / |A ∪ B| = VP / (VP + FP + FN) = Dice / (2 − Dice)",
+    ("IoU (Intersection over Union: intersección sobre unión, o índice de Jaccard)",
+     "IoU = |A ∩ B| / |A ∪ B| = VP / (VP + FP + FN) = Dice / (2 − Dice)\n"
+     "ejemplo: rótulo real 100 px, predicción 80 px, coinciden 70 px\n"
+     "         unión = 100 + 80 − 70 = 110   →   IoU = 70 / 110 = 0,64   (Dice = 140 / 180 = 0,78)",
      "Fracción de la unión de las dos manchas que es acierto. Cuenta cada error una vez y los aciertos una vez; el Dice "
      "cuenta los aciertos dos veces, por eso IoU ≤ Dice (Dice 0,90 equivale a IoU 0,82; Dice 0,50, a IoU 0,33). Como "
      "una es función creciente de la otra, en una imagen ordenan igual; promediadas sobre muchas imágenes pueden "
