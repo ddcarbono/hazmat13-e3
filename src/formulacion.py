@@ -14,9 +14,18 @@ METRICAS = [
      "A son los píxeles que el modelo marca como rótulo y B los que de verdad lo son. Mide la superposición de las dos "
      "manchas, de 0 (no se tocan) a 1 (coinciden). Es el F1 por píxel: no cuenta el fondo bien clasificado, así que un "
      "modelo que no marca nada obtiene 0 aunque acierte el 95 % de los píxeles."),
+    ("F1 por píxel (comparación con el Dice)",
+     "Precisión = VP / (VP + FP)        Exhaustividad = VP / (VP + FN)\n"
+     "F1 = 2·Precisión·Exhaustividad / (Precisión + Exhaustividad) = 2·VP / (2·VP + FP + FN) = Dice",
+     "VP: píxeles de rótulo bien marcados; FP: fondo marcado como rótulo; FN: rótulo sin marcar. La precisión dice qué "
+     "fracción de lo marcado es rótulo y la exhaustividad qué fracción del rótulo se marcó; el F1 es su media armónica. "
+     "Calculado sobre los píxeles de una imagen, el F1 es exactamente el Dice."),
     ("IoU (intersección sobre unión)",
-     "IoU = |A ∩ B| / |A ∪ B| = Dice / (2 − Dice)",
-     "Otra medida de superposición; siempre es menor o igual que el Dice y ordena los modelos igual."),
+     "IoU = |A ∩ B| / |A ∪ B| = VP / (VP + FP + FN) = Dice / (2 − Dice)",
+     "Fracción de la unión de las dos manchas que es acierto. Cuenta cada error una vez y los aciertos una vez; el Dice "
+     "cuenta los aciertos dos veces, por eso IoU ≤ Dice (Dice 0,90 equivale a IoU 0,82; Dice 0,50, a IoU 0,33). Como "
+     "una es función creciente de la otra, en una imagen ordenan igual; promediadas sobre muchas imágenes pueden "
+     "diferir algo, porque el IoU castiga más los fallos grandes."),
     ("Métrica primaria: Dice por grupo",
      "Dice_g = media de las semillas de [ media de las imágenes del grupo g ]\n"
      "Dice del modelo = media de Dice_g sobre los 122 grupos de prueba",
