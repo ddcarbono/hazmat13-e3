@@ -45,7 +45,6 @@ def datos_tabla() -> list[dict]:
             "Latencia CPU 1 hilo (ms)": v(r.lat_cpu1_ms, 1, "n/d (requiere CUDA)" if r.modelo == "vmunet" else "n/d"),
             "Latencia CPU 6 hilos (ms)": v(r.lat_cpu6_ms, 1, "n/d (requiere CUDA)" if r.modelo == "vmunet" else "n/d"),
             "Latencia GPU (ms)": v(r.lat_cuda_ms, 2, "n/d"),
-            "Calibración (ECE)": r.calibracion_ece,
             "Tipo": "Original" if orig else ("Referente" if base else "Red del E2"),
         }
         filas.append(fila)
@@ -57,7 +56,7 @@ def columnas_tabla() -> list[dict]:
            "Latencia CPU 6 hilos (ms)": 1, "Latencia GPU (ms)": 2}
     cols = []
     for c in ["Red", "Familia", "Dice test", "DE semillas", "IC 95 % (grupos)", "Dice val.", "IoU test", "Parámetros", "GFLOPs",
-              "Latencia CPU 1 hilo (ms)", "Latencia CPU 6 hilos (ms)", "Latencia GPU (ms)", "Calibración (ECE)", "Tipo"]:
+              "Latencia CPU 1 hilo (ms)", "Latencia CPU 6 hilos (ms)", "Latencia GPU (ms)", "Tipo"]:
         d = {"name": c, "id": c}
         if c in num:
             d.update(type="numeric", format=_num(num[c]))
@@ -104,8 +103,7 @@ def layout():
             {"if": {"filter_query": '{Tipo} = "Original"'}, "fontStyle": "italic", "backgroundColor": "#F6ECE6",
              "borderLeft": "4px solid #8C4A2D"},
         ],
-        tooltip_header={"DE semillas": "Desviación estándar entre las cinco semillas", "GFLOPs": "Contador de operadores de PyTorch, entrada 1×3×256×256",
-                        "Calibración (ECE)": "Error de calibración esperado; aún no medido"},
+        tooltip_header={"DE semillas": "Desviación estándar entre semillas (cinco por red en el E2; diez en el original)", "GFLOPs": "Contador de operadores de PyTorch, entrada 1×3×256×256"},
     )
 
     prediccion = ui.tarjeta(
