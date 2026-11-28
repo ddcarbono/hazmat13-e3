@@ -32,14 +32,14 @@ def datos_tabla() -> list[dict]:
         def v(x, dec=None, ausente="n/d"):
             if x != x:  # NaN
                 if orig:
-                    return "pendiente"
+                    return "sin evaluar"
                 return ausente
             return round(float(x), dec) if dec is not None else x
 
         fila = {
             "Red": r.nombre, "Familia": r.familia,
             "Dice test": v(r.dice_test, 4), "DE semillas": v(r.de_semillas, 4),
-            "IC 95 % (grupos)": "pendiente" if orig else f"{D.fmt(r.ic95_inf)} a {D.fmt(r.ic95_sup)}",
+            "IC 95 % (grupos)": "sin evaluar" if orig else f"{D.fmt(r.ic95_inf)} a {D.fmt(r.ic95_sup)}",
             "Dice val.": v(r.dice_val, 4), "IoU test": v(r.iou_test, 4, "n/d (no medido)"),
             "Parámetros": v(r.parametros, 0, "n/d"), "GFLOPs": v(r.gflops, 2, "n/d"),
             "Latencia CPU 1 hilo (ms)": v(r.lat_cpu1_ms, 1, "n/d (requiere CUDA)" if r.modelo == "vmunet" else "n/d"),
@@ -66,6 +66,23 @@ def columnas_tabla() -> list[dict]:
         else:
             d.update(type="text")
         cols.append(d)
+    return cols
+
+
+VISTAS_TABLA = {
+    "desempeno": ["Red", "Familia", "Dice test", "IC 95 % (grupos)", "IoU test", "Dice val.", "Tipo"],
+    "estabilidad": ["Red", "Familia", "Dice test", "DE semillas", "IC 95 % (grupos)", "Dice val.", "Tipo"],
+    "eficiencia": ["Red", "Familia", "Dice test", "Parámetros", "GFLOPs", "Latencia CPU 1 hilo (ms)",
+                   "Latencia CPU 6 hilos (ms)", "Latencia GPU (ms)", "Tipo"],
+}
+
+
+@callback(Output("tabla-modelos", "columns"), Input("vista-tabla", "value"))
+def cambiar_vista(vista):
+    cols = columnas_tabla()
+    if vista in VISTAS_TABLA:
+        orden = VISTAS_TABLA[vista]
+        cols = sorted([c for c in cols if c["id"] in orden], key=lambda c: orden.index(c["id"]))
     return cols
 
 
@@ -126,16 +143,19 @@ def layout():
 
     benchmark = html.Div([
         ui.seccion("Benchmark de diez redes (E2)", "Resultados de prueba con cinco semillas; el original solo tiene validación."),
+        ui.grafico("g-dice-ic", plots.fig_dice_ic(red, base)),
+        ui.interpretacion("Los intervalos de las cuatro primeras redes se solapan ampliamente: el orden de sus medias no "
+                          "establece diferencias claras. El baseline clásico queda por debajo de las diez redes."),
+        html.H5("Tabla detallada", className="mt-3"),
+        dbc.RadioItems(id="vista-tabla", inline=True, value="desempeno", className="mb-2",
+                       options=[{"label": "Desempeño", "value": "desempeno"},
+                                {"label": "Estabilidad", "value": "estabilidad"},
+                                {"label": "Eficiencia", "value": "eficiencia"},
+                                {"label": "Completa", "value": "completa"}]),
         tabla,
         html.Small("Dice de etiqueta, promediado por imagen, grupo y semilla. IC95 remuestreando 122 grupos con semillas fijas. "
                    "Latencia: mediana con lote 1 y entrada 256 × 256 en CPU AMD Ryzen 5 PRO 6650U y en GPU; no es un benchmark de FPS. "
                    f"Tabla maestra generada el {meta['generado']}.", className="text-muted d-block mt-1"),
-        dbc.Row([
-            dbc.Col([ui.grafico("g-dice-ic", plots.fig_dice_ic(red, base)),
-                     ui.interpretacion("Los intervalos de las cuatro primeras redes se solapan ampliamente: el orden de sus medias no "
-                                       "establece diferencias claras. El baseline clásico queda por debajo de las diez redes.")],
-                    lg=12),
-        ], className="mt-3"),
         dbc.Row([
             dbc.Col([ui.grafico("g-pareto", plots.fig_pareto(red)),
                      ui.interpretacion("Solo TransUNet y la FCN compacta no están dominadas: la FCN logra casi el mismo Dice con "
@@ -173,6 +193,11 @@ def layout():
             dbc.Tab(vivo, label="4. Predicción en vivo", tab_id="tab-vivo"),
         ], id="tabs-modelos", active_tab="tab-benchmark", className="mt-2 mb-3"),
     ])
+
+
+def _tabla_simple(filas):
+    return dbc.Table(html.Tbody([html.Tr([html.Th(a, style={"width": "18%"}), html.Td(b)]) for a, b in filas]),
+                     bordered=False, hover=True, size="sm", className="tabla-simple mb-0")
 
 
 def original_layout():
@@ -223,6 +248,18 @@ def validacion_layout():
     no_inf = "cumple" if s["ic90_inf"] > -0.02 else "no cumple"
     return html.Div([
         ui.seccion("Validación estadística del original", "Diez semillas por brazo; mejor Dice de validación por corrida."),
+        ui.tarjeta("Contraste en validación",
+                   _tabla_simple([
+                       ["Pregunta", "¿C1 + C2 cambian el mejor Dice de validación de la base DBNet con la misma receta y semillas?"],
+                       ["H0", "La mediana de la diferencia UNet-AT − base, pareada por semilla, es 0"],
+                       ["H1", "La mediana es distinta de 0 (bilateral)"],
+                       ["Prueba", "Wilcoxon de rangos con signo, exacto (n = 10); IC 95 % bootstrap de la media"],
+                       ["Evidencia", f"Δ medio {D.fmt(s['media_d'])}; IC 95 % {D.fmt(lo)} a {D.fmt(hi)}; "
+                                     f"p = {D.fmt(s['p_wilcoxon'], 3)}; la base gana en {s['n'] - s['gana_at']} de {s['n']}"],
+                       ["Interpretación", "Se rechaza H0: en validación UNet-AT rinde menos que su base. No decide la "
+                                          "hipótesis registrada, que se evalúa en el tercil chico de prueba."],
+                   ])),
+        html.Div(className="mb-3"),
         kpis,
         dbc.Row([dbc.Col(ui.grafico("g-pareadas", validacion.fig_pareadas()), lg=6),
                  dbc.Col(ui.grafico("g-diferencias", validacion.fig_diferencias()), lg=6)]),

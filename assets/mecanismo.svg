@@ -16,8 +16,6 @@
       <rect x="-55" y="-55" width="110" height="110" fill="none" stroke="#B08A2D" stroke-dasharray="5 4" stroke-width="2"/>
       <rect x="-36" y="-36" width="72" height="72" fill="#405731"/>
     </g>
-    <text x="580" y="98" font-size="12">DBNet y C1 casi</text>
-    <text x="580" y="114" font-size="12">coinciden: encoge D</text>
     <g transform="translate(795,110) rotate(45)">
       <rect x="-36" y="-36" width="72" height="72" fill="#405731"/>
       <rect x="-55" y="-55" width="110" height="110" fill="none" stroke="#3F6F8F" stroke-width="3"/>
@@ -38,11 +36,11 @@
     <!-- flechas -->
     <g stroke="#6B6B6B" stroke-width="2" fill="#6B6B6B">
       <line x1="262" y1="110" x2="372" y2="110"/><polygon points="372,104 384,110 372,116" stroke="none"/>
-      <line x1="590" y1="140" x2="690" y2="140"/><polygon points="690,134 702,140 690,146" stroke="none"/>
+      <line x1="590" y1="110" x2="690" y2="110"/><polygon points="690,104 702,110 690,116" stroke="none"/>
       <line x1="262" y1="262" x2="380" y2="262"/><polygon points="380,256 392,262 380,268" stroke="none"/>
       <line x1="590" y1="276" x2="690" y2="276"/><polygon points="690,270 702,276 690,282" stroke="none"/>
     </g>
     <text x="318" y="100" text-anchor="middle" font-size="12">C1 encoge</text>
-    <text x="646" y="130" text-anchor="middle" font-size="12">C2 expande</text>
+    <text x="646" y="100" text-anchor="middle" font-size="12">C2 expande</text>
   </g>
 </svg>

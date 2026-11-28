@@ -47,3 +47,6 @@ a:focus-visible, button:focus-visible, .nav-link:focus-visible { outline: 3px so
 .ilustracion-pie { font-size: .82rem; color: var(--gris); margin-top: .3rem; }
 @media (max-width: 991px) { .comparacion-fija { position: static; } .comparacion-referencia .comparacion-imagen { height: 270px; } }
 @media (max-width: 767px) { .sticky-filtros { position: static; } h1 { font-size: 1.6rem; } }
+.antetitulo { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--oro); font-weight: 700; }
+.grupo-kpi { font-size: .75rem; letter-spacing: .06em; text-transform: uppercase; color: var(--verde); font-weight: 700;
+  border-bottom: 2px solid var(--oro); margin-bottom: .5rem; padding-bottom: .15rem; }

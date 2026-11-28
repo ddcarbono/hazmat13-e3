@@ -4,7 +4,7 @@ import dash_bootstrap_components as dbc
 from dash import html
 
 from src import data as D
-from src import plots, ui
+from src import plots, ui, validacion
 
 dash.register_page(__name__, path="/", name="Contexto", order=0, title="Contexto | HAZMAT-13")
 
@@ -77,6 +77,22 @@ def layout():
         ]),
     )
 
+    glosario = ui.tarjeta(
+        "Glosario de métricas",
+        _tabla([
+            ["Dice", "2·|A∩B| / (|A| + |B|) entre la máscara predicha A y la real B; 1 es coincidencia perfecta"],
+            ["IoU", "|A∩B| / |A∪B|; más severo que Dice con los errores (IoU = Dice / (2 − Dice))"],
+            ["Dice por grupo", "promedio por imagen, luego dentro de cada grupo de fotos casi iguales, luego sobre grupos"],
+            ["IC 95 % (grupos)", "intervalo bootstrap que remuestrea los 122 grupos de prueba, no las imágenes"],
+            ["DE semillas", "desviación estándar entre corridas que solo cambian la semilla aleatoria"],
+            ["ECE", "error de calibración esperado: distancia entre la probabilidad predicha y la frecuencia observada"],
+            ["HD95", "percentil 95 de la distancia entre los bordes predicho y real, en píxeles"],
+            ["Holm", "ajuste de los p-valores por comparaciones múltiples que controla el error de familia"],
+            ["δ de Cliff", "probabilidad de que un modelo supere al otro menos la inversa; |δ| ≥ 0,147 es efecto pequeño"],
+            ["MDD", "diferencia mínima detectable con la potencia y el número de semillas del diseño"],
+        ], ["Término", "Qué mide"]),
+    )
+
     limites = ui.tarjeta(
         "Limitaciones, ética y alcance",
         html.Ul([
@@ -94,7 +110,9 @@ def layout():
     )
 
     return html.Div([
-        html.H1("Segmentación de rótulos de mercancías peligrosas", className="mt-3"),
+        html.Div("Deep Learning · Maestría en Estadística Aplicada · Universidad del Norte · 2026",
+                 className="antetitulo mt-3"),
+        html.H1("Segmentación de rótulos de mercancías peligrosas"),
         html.P("Benchmark de diez redes sobre HAZMAT-13 y modelo original. Entregable 3, Deep Learning.", className="lead"),
         dbc.Card(dbc.CardBody([
             html.Img(src=dash.get_asset_url("portada.svg"), className="portada",
@@ -105,21 +123,43 @@ def layout():
                    className="ilustracion-pie text-center mb-0"),
         ]), className="mb-3"),
         dbc.Row([
-            dbc.Col(dbc.Card(dbc.CardBody([html.Div("Mejor Dice de prueba", className="kpi-etiqueta"),
-                                           html.Div(D.fmt(best.dice_test), className="kpi-valor"),
-                                           html.Small(best.nombre)])), md=3, sm=6, className="mb-3"),
-            dbc.Col(dbc.Card(dbc.CardBody([html.Div("Baseline clásico", className="kpi-etiqueta"),
-                                           html.Div(D.fmt(base.dice_test), className="kpi-valor"),
-                                           html.Small("referente, fuera de la familia")])), md=3, sm=6, className="mb-3"),
-            dbc.Col(dbc.Card(dbc.CardBody([html.Div("Redes × semillas", className="kpi-etiqueta"),
-                                           html.Div(f"{len(D.redes())} × 5", className="kpi-valor"),
-                                           html.Small("50 corridas en el E2")])), md=3, sm=6, className="mb-3"),
-            dbc.Col(dbc.Card(dbc.CardBody([html.Div("Modelo original", className="kpi-etiqueta"),
-                                           html.Div(D.fmt(D.fila("original").dice_val), className="kpi-valor"),
-                                           html.Small("Dice de validación, 10 semillas; test sin evaluar")])), md=3, sm=6, className="mb-3"),
+        html.Div([
+            html.Div("Dimensión del estudio", className="grupo-kpi"),
+            dbc.Row([
+                dbc.Col(dbc.Card(dbc.CardBody([html.Div("Imágenes elegibles", className="kpi-etiqueta"),
+                                               html.Div(D.fmt_miles(sum(pi.values())), className="kpi-valor"),
+                                               html.Small("de 1.685 fotografías")])), md=6, className="mb-2"),
+                dbc.Col(dbc.Card(dbc.CardBody([html.Div("Corridas del E2", className="kpi-etiqueta"),
+                                               html.Div(f"{len(D.redes())} × 5", className="kpi-valor"),
+                                               html.Small("redes × semillas")])), md=6, className="mb-2"),
+            ]),
+        ], className="col-lg-4 mb-3"),
+        html.Div([
+            html.Div("Resultados en prueba · E2", className="grupo-kpi"),
+            dbc.Row([
+                dbc.Col(dbc.Card(dbc.CardBody([html.Div("Mejor Dice", className="kpi-etiqueta"),
+                                               html.Div(D.fmt(best.dice_test), className="kpi-valor"),
+                                               html.Small(best.nombre)])), md=6, className="mb-2"),
+                dbc.Col(dbc.Card(dbc.CardBody([html.Div("Baseline clásico", className="kpi-etiqueta"),
+                                               html.Div(D.fmt(base.dice_test), className="kpi-valor"),
+                                               html.Small("referente, fuera de la familia")])), md=6, className="mb-2"),
+            ]),
+        ], className="col-lg-4 mb-3"),
+        html.Div([
+            html.Div("Modelo original · E3 (validación)", className="grupo-kpi"),
+            dbc.Row([
+                dbc.Col(dbc.Card(dbc.CardBody([html.Div("Dice UNet-AT", className="kpi-etiqueta"),
+                                               html.Div(D.fmt(D.fila("original").dice_val), className="kpi-valor"),
+                                               html.Small("10 semillas; test sin evaluar")])), md=6, className="mb-2"),
+                dbc.Col(dbc.Card(dbc.CardBody([html.Div("Diferencia con su base", className="kpi-etiqueta"),
+                                               html.Div(f"{validacion.resumen()['media_d']:+.4f}".replace(".", ",")
+                                                        .replace("-", "−"), className="kpi-valor"),
+                                               html.Small("pareada por semilla")])), md=6, className="mb-2"),
+            ]),
+        ], className="col-lg-4 mb-3"),
         ]),
         dbc.Row([dbc.Col(problema, lg=6), dbc.Col(ficha, lg=6)]),
-        dbc.Row([dbc.Col(preguntas, lg=12)]),
+        dbc.Row([dbc.Col(preguntas, lg=7), dbc.Col(glosario, lg=5)]),
         ui.seccion("Pipeline", "De la fotografía a esta aplicación."),
         ui.grafico("g-pipeline", plots.fig_pipeline()),
         ui.interpretacion("Los pasos 1 a 6 vienen del Entregable 2, con UNet-AT entrenado en el Entregable 3; la exportación a ONNX habilita la "
@@ -129,6 +169,13 @@ def layout():
                                     html.P(f"Versión {D.VERSION}", className="mb-1"),
                                     html.P(f"Fecha: {D.FECHA}", className="mb-1"),
                                     html.P("Autores: Daniel Carbonó y Luis Pérez.", className="mb-1"),
+                                    html.P(["Código del proyecto: ",
+                                            html.A("luisperez03/Deep_Learning_IMO",
+                                                   href="https://github.com/luisperez03/Deep_Learning_IMO")],
+                                           className="mb-1"),
+                                    html.P(["Código del tablero: ",
+                                            html.A("ddcarbono/hazmat13-e3", href="https://github.com/ddcarbono/hazmat13-e3")],
+                                           className="mb-1"),
                                     html.P("Trazabilidad: las cifras provienen de data/tabla_maestra.csv, generada por "
                                            "experiments/generar_tabla_maestra.py a partir de los resultados del E2.",
                                            className="text-muted small mb-0")), lg=4)]),

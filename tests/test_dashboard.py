@@ -63,7 +63,7 @@ def test_modelos_lee_la_tabla_maestra():
     filas = mod.datos_tabla()
     por_red = {f["Red"]: f for f in filas}
     assert por_red["TransUNet"]["Dice test"] == round(float(D.fila("transunet_2d").dice_test), 4)
-    assert por_red["Modelo original"]["Dice test"] == "pendiente"
+    assert por_red["Modelo original"]["Dice test"] == "sin evaluar"
     assert len(filas) == 12
 
 
