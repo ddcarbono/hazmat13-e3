@@ -19,7 +19,7 @@ def navbar() -> dbc.Navbar:
             dbc.NavbarToggler(id="navbar-toggler", n_clicks=0),
             dbc.Collapse(dbc.Nav(enlaces, navbar=True, className="ms-auto"), id="navbar-collapse", navbar=True),
         ]),
-        color="primary", dark=True, fixed="top", className="shadow-sm", id="navbar",
+        color="#405731", dark=True, fixed="top", className="shadow-sm navbar-otif", id="navbar",
     )
 
 

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" role="img" aria-labelledby="t d">
+  <title id="t">La tarea: de la fotografía a la máscara del rótulo</title>
+  <desc id="d">Ilustración propia. A la izquierda, la cara lateral de un contenedor con un rótulo de mercancía peligrosa en forma de rombo y un panel naranja. A la derecha, la máscara binaria que debe predecir la red: el rótulo en blanco sobre fondo negro.</desc>
+  <defs>
+    <pattern id="corrugado" width="22" height="10" patternUnits="userSpaceOnUse">
+      <rect width="22" height="10" fill="#3F6F8F"/>
+      <rect x="0" width="7" height="10" fill="#365F7B"/>
+      <rect x="15" width="3" height="10" fill="#4A7C9C"/>
+    </pattern>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F2EFE6"/><stop offset="1" stop-color="#E3E0D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="360" fill="#FAFAF8"/>
+
+  <!-- Panel 1: fotografía -->
+  <g transform="translate(20,20)">
+    <rect width="420" height="300" rx="10" fill="url(#cielo)"/>
+    <rect x="0" y="250" width="420" height="50" fill="#B9B4A6"/>
+    <rect x="30" y="40" width="360" height="215" fill="url(#corrugado)" stroke="#2C4D63" stroke-width="3"/>
+    <rect x="30" y="40" width="360" height="12" fill="#2C4D63"/>
+    <rect x="30" y="243" width="360" height="12" fill="#2C4D63"/>
+    <g fill="#2C4D63"><rect x="200" y="52" width="4" height="191"/></g>
+    <text x="52" y="78" font-family="Lato, Arial, sans-serif" font-size="13" fill="#E3E0D8" letter-spacing="2">ABCU 123456 7</text>
+    <!-- rombo de clase 3 -->
+    <g transform="translate(118,150) rotate(45)">
+      <rect x="-48" y="-48" width="96" height="96" fill="#C8372D" stroke="#FFFFFF" stroke-width="5"/>
+      <rect x="-40" y="-40" width="80" height="80" fill="none" stroke="#1C1C1C" stroke-width="1.5"/>
+    </g>
+    <path d="M118 112 c -10 14 -16 22 -8 34 c 2 -8 6 -10 8 -12 c 0 10 6 14 10 20 c 6 -12 2 -24 -10 -42 z" fill="#1C1C1C"/>
+    <text x="118" y="196" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-weight="700" font-size="20" fill="#1C1C1C">3</text>
+    <!-- panel naranja con número ONU -->
+    <g transform="translate(250,125)">
+      <rect width="110" height="58" fill="#E07B22" stroke="#1C1C1C" stroke-width="4"/>
+      <line x1="0" y1="29" x2="110" y2="29" stroke="#1C1C1C" stroke-width="3"/>
+      <text x="55" y="22" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-weight="700" font-size="18" fill="#1C1C1C">33</text>
+      <text x="55" y="51" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-weight="700" font-size="18" fill="#1C1C1C">1203</text>
+    </g>
+    <text x="210" y="290" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="14" fill="#333333">1. Fotografía de entrada</text>
+  </g>
+
+  <!-- Flecha -->
+  <g transform="translate(450,170)">
+    <line x1="0" y1="0" x2="48" y2="0" stroke="#B08A2D" stroke-width="5"/>
+    <polygon points="48,-10 64,0 48,10" fill="#B08A2D"/>
+    <text x="32" y="-18" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="13" fill="#405731">red</text>
+  </g>
+
+  <!-- Panel 2: máscara -->
+  <g transform="translate(520,20)">
+    <rect width="420" height="300" rx="10" fill="#1C1C1C"/>
+    <g transform="translate(118,150) rotate(45)">
+      <rect x="-50.5" y="-50.5" width="101" height="101" fill="#FFFFFF"/>
+    </g>
+    <rect x="248" y="123" width="114" height="62" fill="#FFFFFF"/>
+    <rect x="30" y="40" width="360" height="215" fill="none" stroke="#555555" stroke-width="1.5" stroke-dasharray="6 6"/>
+    <text x="210" y="290" text-anchor="middle" font-family="Lato, Arial, sans-serif" font-size="14" fill="#E3E0D8">2. Máscara binaria: 1 = rótulo, 0 = fondo</text>
+  </g>
+</svg>

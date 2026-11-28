@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="t d">
+  <title id="t">Mecanismo de UNet-AT: encogimiento atenuado por grosor (C1) y expansión consistente (C2)</title>
+  <desc id="d">Esquema propio en tres pasos para un rótulo grande y uno delgado. Paso 1, la región etiquetada. Paso 2, el núcleo encogido que aprende la red: con la regla de DBNet el rótulo delgado casi desaparece; con C1 conserva un grosor mínimo. Paso 3, en inferencia, C2 expande el núcleo con la distancia que invierte la regla y recupera la región.</desc>
+  <rect width="960" height="330" fill="#FAFAF8"/>
+  <g font-family="Lato, Arial, sans-serif" fill="#333333">
+    <!-- encabezados -->
+    <text x="165" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#405731">1. Región etiquetada</text>
+    <text x="480" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#405731">2. Núcleo encogido (entrenamiento)</text>
+    <text x="795" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#405731">3. Expansión C2 (inferencia)</text>
+    <text x="18" y="110" font-size="12" fill="#6B6B6B" transform="rotate(-90 18 110)">rótulo grande</text>
+    <text x="18" y="255" font-size="12" fill="#6B6B6B" transform="rotate(-90 18 255)">rótulo delgado</text>
+
+    <!-- fila grande -->
+    <g transform="translate(165,110) rotate(45)"><rect x="-55" y="-55" width="110" height="110" fill="#B08A2D" opacity=".85"/></g>
+    <g transform="translate(480,110) rotate(45)">
+      <rect x="-55" y="-55" width="110" height="110" fill="none" stroke="#B08A2D" stroke-dasharray="5 4" stroke-width="2"/>
+      <rect x="-36" y="-36" width="72" height="72" fill="#405731"/>
+    </g>
+    <text x="580" y="98" font-size="12">DBNet y C1 casi</text>
+    <text x="580" y="114" font-size="12">coinciden: encoge D</text>
+    <g transform="translate(795,110) rotate(45)">
+      <rect x="-36" y="-36" width="72" height="72" fill="#405731"/>
+      <rect x="-55" y="-55" width="110" height="110" fill="none" stroke="#3F6F8F" stroke-width="3"/>
+    </g>
+
+    <!-- fila delgada -->
+    <rect x="95" y="245" width="140" height="16" fill="#B08A2D" opacity=".85"/>
+    <rect x="405" y="226" width="150" height="16" fill="none" stroke="#B08A2D" stroke-dasharray="5 4" stroke-width="2"/>
+    <rect x="455" y="233" width="50" height="2" fill="#8C4A2D"/>
+    <text x="400" y="216" font-size="12" fill="#8C4A2D">DBNet: núcleo de ~1 px, se pierde</text>
+    <rect x="405" y="268" width="150" height="16" fill="none" stroke="#B08A2D" stroke-dasharray="5 4" stroke-width="2"/>
+    <rect x="417" y="272" width="126" height="8" fill="#405731"/>
+    <text x="400" y="304" font-size="12" fill="#405731">C1: φ(g) = g²/(g² + g0²) atenúa D; el núcleo sobrevive</text>
+    <rect x="725" y="268" width="126" height="8" fill="#405731"/>
+    <rect x="713" y="264" width="150" height="16" fill="none" stroke="#3F6F8F" stroke-width="3"/>
+    <text x="700" y="304" font-size="12">d = regla(expandir(K′, d)): punto fijo</text>
+
+    <!-- flechas -->
+    <g stroke="#6B6B6B" stroke-width="2" fill="#6B6B6B">
+      <line x1="262" y1="110" x2="372" y2="110"/><polygon points="372,104 384,110 372,116" stroke="none"/>
+      <line x1="590" y1="140" x2="690" y2="140"/><polygon points="690,134 702,140 690,146" stroke="none"/>
+      <line x1="262" y1="262" x2="380" y2="262"/><polygon points="380,256 392,262 380,268" stroke="none"/>
+      <line x1="590" y1="276" x2="690" y2="276"/><polygon points="690,270 702,276 690,282" stroke="none"/>
+    </g>
+    <text x="318" y="100" text-anchor="middle" font-size="12">C1 encoge</text>
+    <text x="646" y="130" text-anchor="middle" font-size="12">C2 expande</text>
+  </g>
+</svg>

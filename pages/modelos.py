@@ -1,6 +1,8 @@
 """Resultados históricos, comparación visual de test e inferencia local verificada."""
+import base64
 import dash
 import json
+from pathlib import Path
 import dash_bootstrap_components as dbc
 import numpy as np
 from dash import Input, Output, State, callback, dash_table, dcc, html
@@ -10,6 +12,9 @@ from src import data as D
 from src import inference, plots, ui, comparador_test, validacion
 
 dash.register_page(__name__, path="/modelos", name="Modelos", order=2, title="Modelos | HAZMAT-13")
+
+_RUTA_EJEMPLO = Path(__file__).resolve().parents[1] / "assets" / "ejemplo_contenedor.png"
+_EJEMPLO = "data:image/png;base64," + base64.b64encode(_RUTA_EJEMPLO.read_bytes()).decode("ascii")
 
 
 def _num(dec, miles=False):
@@ -76,11 +81,11 @@ def layout():
         sort_mode="multi", page_size=12, style_table={"overflowX": "auto"},
         style_cell={"fontFamily": "inherit", "fontSize": "13px", "padding": "6px 10px", "textAlign": "left",
                     "minWidth": "90px", "maxWidth": "240px", "whiteSpace": "normal"},
-        style_header={"fontWeight": "700", "backgroundColor": "#EEF2F6", "borderBottom": "2px solid #1F4E79"},
+        style_header={"fontWeight": "700", "backgroundColor": "#F2EFE6", "borderBottom": "2px solid #405731"},
         style_data_conditional=[
             {"if": {"filter_query": '{Tipo} = "Referente"'}, "fontStyle": "italic", "backgroundColor": "#F7F7F7"},
-            {"if": {"filter_query": '{Tipo} = "Original"'}, "fontStyle": "italic", "backgroundColor": "#FBEFEF",
-             "borderLeft": "4px solid #A4343A"},
+            {"if": {"filter_query": '{Tipo} = "Original"'}, "fontStyle": "italic", "backgroundColor": "#F6ECE6",
+             "borderLeft": "4px solid #8C4A2D"},
         ],
         tooltip_header={"DE semillas": "Desviación estándar entre las cinco semillas", "GFLOPs": "Contador de operadores de PyTorch, entrada 1×3×256×256",
                         "Calibración (ECE)": "Error de calibración esperado; aún no medido"},
@@ -90,6 +95,10 @@ def layout():
         "Predicción en vivo",
         html.P("Cargue una fotografía PNG o JPG de hasta 5 MB. La imagen se procesa en memoria y no se almacena.", className="small"),
         dcc.Dropdown(id="sel-modelo-vivo", options=opciones, value="fcn", clearable=False, className="mb-2"),
+        dbc.Button("Usar imagen de ejemplo", id="btn-ejemplo", color="primary", outline=True, size="sm",
+                   className="mb-2", n_clicks=0),
+        html.Small(" Escena sintética propia: un contenedor con un rombo de clase 3 y un panel naranja.",
+                   className="text-muted"),
         dcc.Upload(id="upload", children=html.Div(["Arrastre una imagen o ", html.A("seleccione un archivo")]),
                    className="zona-carga", multiple=False, accept="image/png,image/jpeg"),
         dbc.Checklist(id="sel-atribucion", options=[{"label": " Explicar la predicción (mapa de oclusión; hasta 40 s en el servidor gratuito)",
@@ -169,6 +178,14 @@ def layout():
 def original_layout():
     return html.Div([
         ui.seccion("Modelo original: UNet-AT", "Esqueleto de la U-Net compacta con la representación de DBNet y dos reglas propias."),
+        dbc.Card(dbc.CardBody([
+            html.Img(src=dash.get_asset_url("mecanismo.svg"), className="ilustracion",
+                     alt="Esquema del mecanismo: la región etiquetada, el núcleo encogido con la regla de DBNet y con C1, "
+                         "y la expansión C2 que recupera la región, para un rótulo grande y uno delgado"),
+            html.P("Con la regla de DBNet, el núcleo de un rótulo delgado queda de un píxel y se pierde al bajar de "
+                   "resolución; C1 atenúa el encogimiento según el grosor g, y C2 expande con la distancia que invierte "
+                   "esa misma regla.", className="ilustracion-pie mb-0"),
+        ]), className="mb-3"),
         dbc.Row([
             dbc.Col(ui.tarjeta("Qué cambia",
                 html.Ul([
@@ -226,7 +243,7 @@ def validacion_layout():
                              columns=[{"name": c, "id": c} for c in validacion.tabla_potencia()[0]],
                              sort_action="native", style_table={"overflowX": "auto"},
                              style_cell={"padding": "6px", "textAlign": "left", "fontSize": "13px"},
-                             style_header={"fontWeight": "700", "backgroundColor": "#EEF2F6"}),
+                             style_header={"fontWeight": "700", "backgroundColor": "#F2EFE6"}),
         ui.interpretacion("MDD: diferencia mínima detectable con α ajustado por Holm (peor caso, z = 2,807) y potencia 0,90. "
                           "Con 10 semillas, varios contrastes no alcanzan la potencia pedida: un resultado no significativo "
                           "se lee como ausencia de evidencia, no como evidencia de ausencia."),
@@ -321,6 +338,12 @@ def comparar_test(ident,models):
             dbc.Col(html.Div(_tarjeta_prediccion(reference,True),className='comparacion-fija'),lg=5),
             dbc.Col(dbc.Row([dbc.Col(_tarjeta_prediccion(e),md=6) for e in result['modelos'][1:]],className='g-2'),lg=7),
         ],className='g-3')]
+
+
+@callback(Output("upload", "contents"), Output("upload", "filename"), Input("btn-ejemplo", "n_clicks"),
+          prevent_initial_call=True)
+def cargar_ejemplo(_):
+    return _EJEMPLO, "ejemplo_contenedor.png"
 
 
 @callback(Output("salida-prediccion", "children"), Input("upload", "contents"), Input("sel-modelo-vivo", "value"),

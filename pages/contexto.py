@@ -96,6 +96,14 @@ def layout():
     return html.Div([
         html.H1("Segmentación de rótulos de mercancías peligrosas", className="mt-3"),
         html.P("Benchmark de diez redes sobre HAZMAT-13 y modelo original. Entregable 3, Deep Learning.", className="lead"),
+        dbc.Card(dbc.CardBody([
+            html.Img(src=dash.get_asset_url("portada.svg"), className="portada",
+                     alt="Ilustración: un contenedor con un rótulo de peligro en rombo y un panel naranja, y a su lado "
+                         "la máscara binaria del rótulo que debe predecir la red"),
+            html.P("Ilustración propia: la red recibe la fotografía y devuelve, píxel a píxel, la máscara del rótulo. "
+                   "Las fotografías de HAZMAT-13 no se muestran porque su licencia no permite redistribuirlas.",
+                   className="ilustracion-pie text-center mb-0"),
+        ]), className="mb-3"),
         dbc.Row([
             dbc.Col(dbc.Card(dbc.CardBody([html.Div("Mejor Dice de prueba", className="kpi-etiqueta"),
                                            html.Div(D.fmt(best.dice_test), className="kpi-valor"),

@@ -13,8 +13,9 @@ import plotly.io as pio
 from . import data as D
 
 # Paleta (maximo cinco colores). Valores escogidos para distinguirse tambien en escala de grises.
-AZUL, NARANJA, VERDE, GRIS, VINO = "#1F4E79", "#D9822B", "#2A9D8F", "#6C757D", "#A4343A"
-PALETA = [AZUL, NARANJA, VERDE, VINO, GRIS]
+# Paleta del tablero de OTIF: azul, oro, verde, gris y teja.
+AZUL, NARANJA, VERDE, GRIS, VINO = "#3F6F8F", "#B08A2D", "#405731", "#6B6B6B", "#8C4A2D"
+PALETA = [VERDE, NARANJA, AZUL, VINO, GRIS]
 SIMBOLOS = ["circle", "square", "diamond", "triangle-up", "x", "cross", "star", "hexagon", "triangle-down", "pentagon"]
 PART_COLOR = {"train": AZUL, "val": NARANJA, "test": VERDE}
 PART_SIMBOLO = {"train": "circle", "val": "square", "test": "diamond"}
@@ -28,11 +29,11 @@ FAMILIA_SIMBOLO = {
 
 def registrar_plantilla() -> None:
     pio.templates["e3"] = go.layout.Template(layout=dict(
-        font=dict(family="Lato, 'Segoe UI', Arial, sans-serif", size=13, color="#2C3E50"),
+        font=dict(family="Lato, 'Segoe UI', Arial, sans-serif", size=13, color="#333333"),
         colorway=PALETA, paper_bgcolor="white", plot_bgcolor="white",
         title=dict(font=dict(size=15), x=0.0, xanchor="left"),
-        xaxis=dict(gridcolor="#E5E8EB", zerolinecolor="#C9CED3", linecolor="#9AA3AB", ticks="outside"),
-        yaxis=dict(gridcolor="#E5E8EB", zerolinecolor="#C9CED3", linecolor="#9AA3AB", ticks="outside"),
+        xaxis=dict(gridcolor="#EEEEEE", zerolinecolor="#BBBBBB", linecolor="#BBBBBB", ticks="outside"),
+        yaxis=dict(gridcolor="#EEEEEE", zerolinecolor="#BBBBBB", linecolor="#BBBBBB", ticks="outside"),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
         margin=dict(l=60, r=20, t=70, b=55), hoverlabel=dict(font_size=12),
     ))
@@ -252,7 +253,7 @@ def fig_pipeline() -> go.Figure:
         x0 = i * 1.0
         pend = "pendiente" in s
         f.add_shape(type="rect", x0=x0 + 0.04, x1=x0 + 0.86, y0=0.15, y1=0.85, line=dict(color=VINO if pend else AZUL, width=2,
-                    dash="dash" if pend else "solid"), fillcolor="#F3F6F9", layer="below")
+                    dash="dash" if pend else "solid"), fillcolor="#F6F3EA", layer="below")
         f.add_annotation(x=x0 + 0.45, y=0.7, text=f"<b>{i + 1}. {t}</b>", showarrow=False, font=dict(size=11), width=95)
         f.add_annotation(x=x0 + 0.45, y=0.38, text=s.replace("\n", "<br>"), showarrow=False, font=dict(size=9.5, color="#4A5560"),
                          width=95)
