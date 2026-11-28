@@ -45,3 +45,18 @@ def test_atribucion_oclusion_devuelve_mapa():
     assert ex["mapa"].startswith("data:image/png;base64,")
     assert 0 < ex["parches"] <= 64
     base64.b64decode(ex["mapa"].split(",", 1)[1])
+
+
+def test_explorador_eda_numerico_sin_scipy():
+    """El explorador del EDA calcula Spearman sin scipy (no está en requirements.txt) y coincide con su definición."""
+    import sys
+    import pandas as pd
+    import app  # noqa: F401  registra las páginas
+    from src import data as D
+    mod = next(m for n, m in sys.modules.items() if n.endswith("pages.eda") or n == "eda")
+    x, y = D.NUMERICAS[0], D.NUMERICAS[1]
+    fig, texto = mod.explorador(None, None, x, y, None)
+    assert "Spearman" in texto
+    df = D.eda_imagenes()
+    esperado = pd.Series(df[x].rank()).corr(pd.Series(df[y].rank()))
+    assert D.fmt(esperado, 2) in texto

@@ -4,7 +4,8 @@
   python scripts/prueba_humo.py URL --salida reporte.json
 
 Solo biblioteca estándar. Comprueba, contra el servicio publicado:
-  1. que las tres páginas (/, /eda, /modelos) responden 200 y traen el título de la aplicación;
+  1. que las tres páginas (/, /eda, /modelos) responden 200 y traen el título de la aplicación, y que el explorador
+     de variables del EDA responde (calcula Spearman sin scipy);
   2. que el layout de Dash y la lista de callbacks se sirven;
   3. las cabeceras de seguridad (nosniff, X-Frame-Options, Referrer-Policy);
   4. una predicción en vivo con FCN y con U-Net a0498 sobre una imagen sintética (PNG generado aquí, sin fotografías
@@ -145,7 +146,23 @@ def main():
         assert "Mapa de atribución por oclusión" in txt, "sin el mapa de oclusión"
         return f"mapa recibido en {t:.1f} s"
 
+    def explorador_eda():
+        s, _, b, t = pedir(base + "/_dash-update-component", {
+            "output": "..g-explorador.figure...t-explorador.children..",
+            "outputs": [{"id": "g-explorador", "property": "figure"}, {"id": "t-explorador", "property": "children"}],
+            "inputs": [{"id": "f-part", "property": "value", "value": "todas"},
+                       {"id": "f-area", "property": "value", "value": [0, 30]},
+                       {"id": "x-var", "property": "value", "value": "area_pct"},
+                       {"id": "y-var", "property": "value", "value": "contraste"},
+                       {"id": "c-var", "property": "value", "value": "ninguno"}],
+            "changedPropIds": ["x-var.value"]})
+        assert s == 200, s
+        texto = json.loads(b)["response"]["t-explorador"]["children"]
+        assert "Spearman" in texto, texto
+        return texto[:70]
+
     comprobar("página Contexto (/)", pagina("/"))
+    comprobar("explorador de variables del EDA", explorador_eda)
     comprobar("página EDA (/eda)", pagina("/eda"))
     comprobar("página Modelos (/modelos)", pagina("/modelos"))
     comprobar("layout y callbacks de Dash", layout)

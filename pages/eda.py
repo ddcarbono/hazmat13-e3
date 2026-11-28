@@ -192,7 +192,8 @@ def explorador(part, area, x, y, color):
     if df.empty or not x:
         return fig, "Sin datos con los filtros actuales."
     if y and x in D.NUMERICAS and y in D.NUMERICAS:
-        r = float(df[x].corr(df[y], method="spearman"))
+        # Spearman = Pearson sobre los rangos (rango medio en empates); pandas pediría scipy, que no se instala.
+        r = float(df[x].rank().corr(df[y].rank()))
         return fig, (f"Correlación de Spearman entre ambas variables: {D.fmt(r, 2)} (n = {len(df)}). Es descriptiva y no implica causalidad.")
     if y and y in D.NUMERICAS:
         return fig, f"Cada caja resume {D.VARIABLES_EDA[y].lower()} por nivel de la variable categórica (n = {len(df)})."

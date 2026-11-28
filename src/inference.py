@@ -173,7 +173,7 @@ def predecir(modelo: str, raw: bytes) -> dict:
     return {'estado': 'ok', 'modelo': modelo, 'latencia_ms': ms,
             'mascara': png(mascara), 'superposicion': png(Image.fromarray(base)),
             'mensaje': f"{meta.get('arquitectura', 'E2 histórico')}, semilla {meta['semilla']}; "
-                       f"inferencia CPU {ms:.1f} ms. Umbral 0,5; probabilidades sin calibración",
+                       f"inferencia CPU {D.fmt(ms, 1)} ms. Umbral 0,5; probabilidades sin calibración",
             'arquitectura': meta.get('arquitectura'), 'semilla': meta['semilla']}
 
 

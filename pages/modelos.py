@@ -348,7 +348,7 @@ def _tarjeta_prediccion(entry,reference=False):
     if reference:title.append(dbc.Badge('Ganador de referencia E2',color='primary',className='ms-2'))
     if entry['estado']=='ok':
         body=[html.Img(src=entry['superposicion'],alt=f"Predicción de {entry['nombre']}",className='comparacion-imagen'),
-              html.Div([html.Strong(f"Dice {entry['dice']:.3f}"),html.Span(f" · IoU {entry['iou']:.3f}")],className='mt-2'),
+              html.Div([html.Strong(f"Dice {D.fmt(entry['dice'], 3)}"),html.Span(f" · IoU {D.fmt(entry['iou'], 3)}")],className='mt-2'),
               html.Small(f"{entry['arquitectura']} · semilla {entry['semilla']} · precalculada",className='text-muted')]
     else:
         body=[dbc.Alert(entry['mensaje'],color='light' if entry['estado']=='pendiente' else 'warning')]
