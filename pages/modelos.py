@@ -294,23 +294,17 @@ def avance_colab_layout():
     names={'unetat_dbnet':'Base DBNet / U-Net','unetat_dbnet_at':'UNet-AT (original)',
            'segformer_b0':'SegFormer-B0 corregido','fcn_a0498':'FCN compacta a0498',
            'unet_a0498':'U-Net compacta a0498','segnet_a0498':'SegNet compacta a0498',
-           'transunet_2d':'TransUNet','pidnet_s':'PIDNet-S','vmunet':'VM-UNet'}
-    # Los rivales solo corren en el E3 sus cinco semillas nuevas (89 a 107); las 11 a 71 son del E2.
-    rivales={'transunet_2d','pidnet_s','vmunet'}
-    def corridas(r):
-        if r['modelo'] in rivales:
-            return f"{r['n']}/5 nuevas (+5 del E2)"
-        return f"{r['n']}/{r['esperadas']}"
-    def estado(r):
-        return ('completo (semillas nuevas)' if r['n'] == 5 else 'en curso') if r['modelo'] in rivales else r['estado']
-    rows=[{'Modelo':names.get(r['modelo'],r['modelo']), 'Corridas':corridas(r),
+           'transunet_2d':'TransUNet','pidnet_s':'PIDNet-S','vmunet':'VM-UNet','segnext_t':'SegNeXt-T',
+           'deeplabv3plus':'DeepLabv3+ R18','unetplusplus':'U-Net++ R18'}
+    rows=[{'Modelo':names.get(r['modelo'],r['modelo']), 'Corridas':f"{r['n']}/{r['esperadas']}",
            'Dice validación':D.fmt(r['media'],4),'DE semillas':D.fmt(r['de'],4),
-           'Estado':estado(r)} for r in report['resumen']]
+           'Estado':r['estado']} for r in sorted(report['resumen'], key=lambda r: -r['media'])]
     return ui.tarjeta('Avance verificado de Colab',
         html.P(f"Corte de la campaña: {report['corridas']} corridas verificadas (huella de la configuración y SHA-256 "
-               'del mejor checkpoint). Rivales A (TransUNet, PIDNet-S) con sus cinco semillas nuevas (89 a 107); las 11 a 71 '
-               'vienen del E2. Rivales B en curso: VM-UNet con dos de cinco semillas nuevas; SegNeXt-T, DeepLabv3+ y '
-               'U-Net++ sin empezar. Valores de mejor validación por corrida, no resultados de test.'),
+               'del mejor checkpoint, verificadas por el arnés de la campaña). Campaña completa: doce modelos con diez semillas '
+               'cada uno; en los rivales del E2, las semillas 11 a 71 son las del benchmark y las 89 a 107 se '
+               'entrenaron en el E3 con la misma receta. Valores de mejor validación por corrida, no resultados de test, '
+               'que sigue sin evaluar.'),
         html.Small('Compactas a0498: las semillas 11 a 71 sirvieron para elegir la arquitectura y las 89 a 107 se '
                    'entrenaron después con la misma receta. Las nuevas rinden menos (sesgo de selección esperado): '
                    'la media de diez semillas es la cifra que se usa.', className='text-muted d-block mb-2'),
