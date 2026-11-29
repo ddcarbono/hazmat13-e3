@@ -293,20 +293,30 @@ def avance_colab_layout():
     report=json.loads(path.read_text(encoding='utf-8'))
     names={'unetat_dbnet':'Base DBNet / U-Net','unetat_dbnet_at':'UNet-AT (original)',
            'segformer_b0':'SegFormer-B0 corregido','fcn_a0498':'FCN compacta a0498',
-           'unet_a0498':'U-Net compacta a0498','segnet_a0498':'SegNet compacta a0498'}
-    rows=[{'Modelo':names.get(r['modelo'],r['modelo']), 'Corridas':f"{r['n']}/{r['esperadas']}",
-           'Dice validación':round(r['media'],4),'DE semillas':round(r['de'],4),
-           'Estado':r['estado']} for r in report['resumen']]
+           'unet_a0498':'U-Net compacta a0498','segnet_a0498':'SegNet compacta a0498',
+           'transunet_2d':'TransUNet','pidnet_s':'PIDNet-S','vmunet':'VM-UNet'}
+    # Los rivales solo corren en el E3 sus cinco semillas nuevas (89 a 107); las 11 a 71 son del E2.
+    rivales={'transunet_2d','pidnet_s','vmunet'}
+    def corridas(r):
+        if r['modelo'] in rivales:
+            return f"{r['n']}/5 nuevas (+5 del E2)"
+        return f"{r['n']}/{r['esperadas']}"
+    def estado(r):
+        return ('completo (semillas nuevas)' if r['n'] == 5 else 'en curso') if r['modelo'] in rivales else r['estado']
+    rows=[{'Modelo':names.get(r['modelo'],r['modelo']), 'Corridas':corridas(r),
+           'Dice validación':D.fmt(r['media'],4),'DE semillas':D.fmt(r['de'],4),
+           'Estado':estado(r)} for r in report['resumen']]
     return ui.tarjeta('Avance verificado de Colab',
         html.P(f"Corte de la campaña: {report['corridas']} corridas verificadas (huella de la configuración y SHA-256 "
-               'del mejor checkpoint). Faltan los rivales TransUNet, PIDNet-S, VM-UNet, SegNeXt-T, DeepLabv3+ y U-Net++, '
-               'en curso. Valores de mejor validación por corrida, no resultados de test.'),
+               'del mejor checkpoint). Rivales A (TransUNet, PIDNet-S) con sus cinco semillas nuevas (89 a 107); las 11 a 71 '
+               'vienen del E2. Rivales B en curso: VM-UNet con dos de cinco semillas nuevas; SegNeXt-T, DeepLabv3+ y '
+               'U-Net++ sin empezar. Valores de mejor validación por corrida, no resultados de test.'),
         html.Small('Compactas a0498: las semillas 11 a 71 sirvieron para elegir la arquitectura y las 89 a 107 se '
                    'entrenaron después con la misma receta. Las nuevas rinden menos (sesgo de selección esperado): '
                    'la media de diez semillas es la cifra que se usa.', className='text-muted d-block mb-2'),
         dash_table.DataTable(data=rows,columns=[{'name':k,'id':k} for k in rows[0]],
                              style_table={'overflowX':'auto'},style_cell={'padding':'9px','textAlign':'left'}),
-        dbc.Alert(f"UNet-AT − base: {report['diferencia_val_at_menos_base']:+.4f} de Dice medio en validación. "
+        dbc.Alert(f"UNet-AT − base: {'−' if report['diferencia_val_at_menos_base'] < 0 else '+'}{D.fmt(abs(report['diferencia_val_at_menos_base']))} de Dice medio en validación. "
                   'Estos resultados no respaldan una mejora global del original; faltan evaluación final, '
                   'análisis por tamaño, ablaciones y contrastes.',color='info',className='mt-3'),
         html.A('Ficha de modelos y limitaciones',href=D.MODEL_CARD_URL))

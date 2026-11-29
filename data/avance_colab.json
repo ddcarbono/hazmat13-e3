@@ -1,5 +1,5 @@
 {
-  "corridas": 60,
+  "corridas": 72,
   "resumen": [
     {
       "modelo": "fcn_a0498",
@@ -12,6 +12,18 @@
       "horas": 2.1893530232886245,
       "semilla_representativa": 37,
       "estado": "completo"
+    },
+    {
+      "modelo": "pidnet_s",
+      "n": 5,
+      "esperadas": 10,
+      "media": 0.8113781978161604,
+      "de": 0.008742954962607435,
+      "minimo": 0.8015810562652835,
+      "maximo": 0.8253992537920196,
+      "horas": 2.4973651974600015,
+      "semilla_representativa": 97,
+      "estado": "parcial"
     },
     {
       "modelo": "segformer_b0",
@@ -36,6 +48,18 @@
       "horas": 3.1203554525547044,
       "semilla_representativa": 97,
       "estado": "completo"
+    },
+    {
+      "modelo": "transunet_2d",
+      "n": 5,
+      "esperadas": 10,
+      "media": 0.8487862075213765,
+      "de": 0.011470994981826622,
+      "minimo": 0.8373001856624179,
+      "maximo": 0.8656326057060448,
+      "horas": 5.794486501824442,
+      "semilla_representativa": 97,
+      "estado": "parcial"
     },
     {
       "modelo": "unet_a0498",
@@ -72,6 +96,18 @@
       "horas": 4.522616922096386,
       "semilla_representativa": 11,
       "estado": "completo"
+    },
+    {
+      "modelo": "vmunet",
+      "n": 2,
+      "esperadas": 10,
+      "media": 0.7808901297671764,
+      "de": 0.07697904912744286,
+      "minimo": 0.7264577221198693,
+      "maximo": 0.8353225374144837,
+      "horas": 1.574848862960004,
+      "semilla_representativa": 89,
+      "estado": "parcial"
     }
   ],
   "test_evaluado": false,
