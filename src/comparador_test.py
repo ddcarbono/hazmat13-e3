@@ -39,6 +39,11 @@ def catalogo():
     return out
 
 
+def conectado():
+    """True si esta instancia tiene el paquete de test (fotografías y máscaras); en el servicio público no."""
+    return bool(os.environ.get('E3_TEST_E2') and os.environ.get('E3_TEST_RAIZ'))
+
+
 def elegir(anterior=None):
     ids=list(catalogo())
     if len(ids)>1 and anterior in ids:ids.remove(anterior)
@@ -48,7 +53,7 @@ def elegir(anterior=None):
 def referencia():
     row=D.redes().sort_values(['dice_val','modelo'],ascending=[False,True]).iloc[0]
     return {'modelo':row.modelo,'nombre':row.nombre,'dice_val':float(row.dice_val),
-            'criterio':'Mayor Dice medio de validación del benchmark E2; selección E3 pendiente.'}
+            'criterio':'Mayor Dice medio de validación del benchmark E2. En el test del E3 la mejor es la U-Net compacta (pestaña 3).'}
 
 
 def _sha(raw):return hashlib.sha256(raw).hexdigest()

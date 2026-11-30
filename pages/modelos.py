@@ -488,11 +488,16 @@ def comparador_layout():
         html.P('Una misma fotografía, su máscara real y las predicciones de cada red. '
                'El caso se elige al azar, sin filtrar por el resultado de los modelos.'),
         dbc.Row([
-            dbc.Col(dbc.Button('Elegir imagen aleatoria de test',id='test-aleatoria',color='primary',n_clicks=0),md=5),
+            dbc.Col(dbc.Button('Elegir imagen aleatoria de test',id='test-aleatoria',color='primary',n_clicks=0,
+                               disabled=not comparador_test.conectado()),md=5),
             dbc.Col(dcc.Dropdown(id='test-modelos',options=choices,
                        value=[c['value'] for c in choices],multi=True,placeholder='Otras redes para comparar'),md=7),
         ],className='g-2 mb-3'),
         html.Small(f"Referencia: {ref['nombre']}. {ref['criterio']}",className='text-muted'),
+        html.Div() if comparador_test.conectado() else dbc.Alert(
+            'Las fotografías de test no se publican en este servicio (el conjunto no declara una licencia que lo permita), '
+            'así que la comparación imagen por imagen solo funciona en una copia local con el paquete de test. Los '
+            'resultados de test de todas las redes están en la pestaña 3.', color='light', className='mt-2 mb-0 py-2'),
         dcc.Store(id='test-caso-id',storage_type='memory'),
         html.Div(id='test-seleccion-estado',className='mt-2'),
         dcc.Loading(html.Div(id='test-comparacion',className='mt-3')),
@@ -507,8 +512,7 @@ def elegir_test(clicks,anterior):
     try:
         return comparador_test.elegir(anterior),''
     except (OSError,ValueError,KeyError):
-        return dash.no_update,dbc.Alert('No se pudo abrir el paquete de test. En este PC usa ABRIR_DASHBOARD.cmd; '
-                                        'en otra instancia conecta el paquete antes de usar esta opción.',color='warning')
+        return dash.no_update,dbc.Alert('No se pudo abrir el paquete de test en esta instancia.',color='warning')
 
 
 def _tarjeta_prediccion(entry,reference=False):
@@ -576,8 +580,8 @@ def predecir(contents, modelo, atribucion, filename):
     if res['estado'] == 'ok':
         out.append(html.Img(src=res['superposicion'], alt='Máscara predicha superpuesta a la imagen',
                             className='img-fluid rounded mt-2', style={'maxHeight': '360px'}))
-        out.append(html.Small('Esta predicción usa el artefacto indicado arriba. Las tablas de prueba siguen mostrando '
-                              'el benchmark histórico E2; sus cifras no evalúan la nueva arquitectura a0498.',
+        out.append(html.Small('Esta predicción usa el artefacto indicado arriba. Las cifras de test de esta arquitectura en el E3 '
+                              'están en la pestaña 3.',
                               className='text-muted d-block mt-2'))
         if atribucion and 'oclusion' in atribucion:
             out.append(_explicacion(modelo, raw))
