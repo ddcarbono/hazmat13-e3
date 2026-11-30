@@ -418,7 +418,7 @@ def _tarjeta_localizacion():
     C = L['contrastes']['todos']
     gana = lambda fam: ', '.join(L['nombres'][k] for k, c in C[fam].items() if c['ventaja_operacional']) or 'ninguno'
     return html.Div([html.Div(className="mb-3"), ui.tarjeta(
-        "Localización por objeto (exploratorio, propuesta de Luis Pérez)",
+        "Localización por objeto (exploratorio)",
         html.P("¿Encuentra cada rótulo y entrega un recorte que lo contenga? RLR@90: fracción de rótulos de los que algún "
                f"recorte del modelo (margen m* = {D.fmt(L['m_estrella'], 1)}, elegido en validación) cubre al menos el "
                "90 %. Declarado antes de calcular y posterior a ver test en Dice: no cambia ningún veredicto.",
