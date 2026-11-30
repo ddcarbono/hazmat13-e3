@@ -384,7 +384,12 @@ def test_original_layout():
                 html.P(f"C2a ayuda ({_d(t['efectos']['C2a']['efecto'])}); C1 ({_d(t['efectos']['C1']['efecto'])}) y el "
                        f"inglete C2b ({_d(t['efectos']['C2b']['efecto'])}) restan."),
                 html.P(f"t4 − v1 (exploratorio): {_d(t4['media_d'])}, IC 95 % {_ic(t4['ic95'])}. Más épocas y la "
-                       "reducción de la tasa lo llevan al nivel de la base, no por encima.", className="mb-0")), lg=5),
+                       "reducción de la tasa mejoran a UNet-AT, pero también a su base:"),
+                html.P(f"t4 − base_t4, misma receta: {_d(t['t4_menos_base']['todos']['media_d'])} en los 122 grupos "
+                       f"(IC 95 % {_ic(t['t4_menos_base']['todos']['ic95'])}) y "
+                       f"{_d(t['t4_menos_base']['tercil_chico']['media_d'])} en el tercil chico "
+                       f"(IC 95 % {_ic(t['t4_menos_base']['tercil_chico']['ic95'])}). La conclusión no cambia con la "
+                       "receta.", className="mb-0")) if 't4_menos_base' in t else html.Span(), lg=5),
         ]),
     ])
 
