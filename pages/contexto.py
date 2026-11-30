@@ -75,8 +75,9 @@ def layout():
         _tabla([
             ["Fuente", "Laboratorio MRL-AMRL, Universidad Azad de Qazvin (Irán), con la Universidad de Leeds; "
                        "Sharifi, Zibaei y Rezaei (2021), Machine Learning with Applications, 100104"],
-            ["Licencia", "El repositorio es MIT; la licencia de las imágenes y anotaciones no está declarada. "
-                         "Por eso este sitio no redistribuye imágenes."],
+            ["Licencia", "MIT, Copyright (c) 2021 MRL Advanced Mobile Robotics Laboratory "
+                         "(github.com/mrl-amrl/HAZMAT13). Las 218 fotografías de test se muestran en el comparador "
+                         "de la página Modelos con esa licencia."],
             ["Tamaño (n)", f"1.685 fotografías; 1.451 pares elegibles: {D.fmt_miles(pi['train'])} entrenamiento, "
                            f"{pi['val']} validación, {pi['test']} prueba (122 grupos de similitud en validación y prueba)"],
             ["Variable objetivo", "Máscara binaria: unión de las máscaras de las 13 categorías de peligro (1 = rótulo, 0 = fondo); "
@@ -112,8 +113,8 @@ def layout():
             html.Li(f"Ruido de etiqueta: {q['ruido_etiqueta']['con_error']} de {q['ruido_etiqueta']['muestra']} imágenes "
                     "revisadas tenían un rótulo sin máscara."),
             html.Li("Fotografías de rótulos, no de personas; no se hizo una revisión sistemática de rostros o matrículas."),
-            html.Li("La licencia de las imágenes está sin confirmar: la galería del EDA solo funciona si la carpeta de "
-                    "imágenes se configura localmente."),
+            html.Li("La galería del EDA necesita las 1.685 imágenes y solo funciona si la carpeta se configura "
+                    "localmente; no se incluye en el sitio por tamaño."),
             html.Li("Las redes se entrenaron desde cero con una receta común; las diferencias no se atribuyen solo a la arquitectura."),
         ], className="mb-0"),
     )
@@ -151,7 +152,7 @@ def layout():
                 ]
             ]),
             html.P("Ilustración sintética, no pertenece a HAZMAT-13; la máscara está trazada a mano y no es una salida del "
-                   "modelo. Las fotografías del conjunto no se muestran porque su licencia no permite redistribuirlas.",
+                   "modelo.",
                    className="ilustracion-pie text-center mb-0"),
         ]), className="mb-3"),
         dbc.Row([

@@ -495,15 +495,18 @@ def comparador_layout():
         ],className='g-2 mb-3'),
         html.Small(f"Referencia: {ref['nombre']}. {ref['criterio']}",className='text-muted'),
         html.Div() if comparador_test.conectado() else dbc.Alert(
-            'Las fotografías de test no se publican en este servicio (el conjunto no declara una licencia que lo permita), '
-            'así que la comparación imagen por imagen solo funciona en una copia local con el paquete de test. Los '
-            'resultados de test de todas las redes están en la pestaña 3.', color='light', className='mt-2 mb-0 py-2'),
+            'Esta instancia no tiene el paquete de test (datos_test/), así que la comparación imagen por imagen no '
+            'está disponible. Los resultados de test de todas las redes están en la pestaña 3.', color='light', className='mt-2 mb-0 py-2'),
         dcc.Store(id='test-caso-id',storage_type='memory'),
         html.Div(id='test-seleccion-estado',className='mt-2'),
         dcc.Loading(html.Div(id='test-comparacion',className='mt-3')),
         html.Small('Verde: máscara real. Naranja: predicción. Dice e IoU corresponden a esta imagen, '
                    'calculados a 256 × 256 sin relleno. Esta exploración no sustituye la evaluación final del E3.',
-                   className='text-muted d-block mt-3'), id='comparador-test')
+                   className='text-muted d-block mt-3'),
+        html.Small(['Fotografías: HAZMAT-13, © 2021 MRL Advanced Mobile Robotics Laboratory, licencia MIT ',
+                    html.A('(texto de la licencia)', href='https://github.com/mrl-amrl/HAZMAT13/blob/main/LICENSE'),
+                    '; Sharifi, Zibaei y Rezaei (2021), Machine Learning with Applications, doi 10.1016/j.mlwa.2021.100104.'],
+                   className='text-muted d-block'), id='comparador-test')
 
 
 @callback(Output('test-caso-id','data'),Output('test-seleccion-estado','children'),

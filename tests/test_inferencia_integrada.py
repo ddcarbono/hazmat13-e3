@@ -1,7 +1,6 @@
 """Pruebas reales de los artefactos ONNX (FCN y U-Net a0498) y del contrato de preprocesamiento del E2.
 
-En el repo del tablero no viajan las fotografías de HAZMAT-13 (licencia sin declarar): la inferencia se prueba con una
-imagen sintética. La comparación con el arnés del E2 solo corre si E3_TEST_E2 apunta a la carpeta del E2 con
+La inferencia se prueba con una imagen sintética (las fotografías de test de HAZMAT-13, MIT, están en datos_test/). La comparación con el arnés del E2 solo corre si E3_TEST_E2 apunta a la carpeta del E2 con
 `scripts/dataset_ready.py` y E3_TEST_RAIZ a la raíz de las imágenes; si no, se salta.
 """
 import base64

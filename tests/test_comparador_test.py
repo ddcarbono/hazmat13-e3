@@ -13,10 +13,9 @@ import os
 
 @pytest.fixture
 def paquete():
-    # El paquete de test (manifiesto, máscaras y fotografías) no viaja en este repo: se conecta con E3_TEST_E2 y
-    # E3_TEST_RAIZ en local; sin ellos, estas pruebas se saltan (CI y Render).
-    if not os.environ.get('E3_TEST_E2') or not os.environ.get('E3_TEST_RAIZ'):
-        pytest.skip('Paquete de test no conectado (E3_TEST_E2, E3_TEST_RAIZ)')
+    # El paquete de test viaja en datos_test/ (HAZMAT-13, MIT) o se conecta con E3_TEST_E2 y E3_TEST_RAIZ.
+    if not C.conectado():
+        pytest.skip('Paquete de test no disponible (datos_test/ ni E3_TEST_E2, E3_TEST_RAIZ)')
     return C.catalogo()
 
 
@@ -69,4 +68,6 @@ def test_callback_comparacion_http(paquete):
 def test_sin_paquete_muestra_estado(monkeypatch):
     monkeypatch.delenv('E3_TEST_E2',raising=False)
     monkeypatch.delenv('E3_TEST_RAIZ',raising=False)
+    monkeypatch.setattr(C.D,'BASE',Path('/no/existe'))
+    assert not C.conectado()
     with pytest.raises(FileNotFoundError):C.catalogo()

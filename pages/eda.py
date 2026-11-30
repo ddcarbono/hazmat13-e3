@@ -146,8 +146,8 @@ def galeria(part, area, n):
     vacia = plots._vacio("Intensidades de las imágenes de la muestra")
     carpeta = D.dir_imagenes()
     if carpeta is None:
-        aviso = dbc.Alert(["La galería no está disponible: no se redistribuyen las fotografías porque la licencia de HAZMAT-13 "
-                           "para las imágenes está sin confirmar. En local, defina la variable de entorno ",
+        aviso = dbc.Alert(["La galería necesita las 1.685 imágenes de HAZMAT-13 (licencia MIT) y no se incluye en el sitio publicado "
+                           "por tamaño; las 218 de test están en el comparador de la página Modelos. En local, defina la variable de entorno ",
                            html.Code("E3_DATOS_IMAGENES"), " con la carpeta de imágenes (JPEGImages)."], color="secondary")
         return aviso, vacia, "Sin imágenes disponibles, no hay histograma de intensidades de la muestra."
     if df.empty:

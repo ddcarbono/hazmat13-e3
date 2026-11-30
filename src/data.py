@@ -5,8 +5,8 @@ partir de los resultados del E2. Las demas tablas de data/ las genera experiment
 Este modulo solo lee; no calcula metricas.
 
 Variables de entorno (todas opcionales):
-  E3_DATOS_IMAGENES  carpeta con las fotografias (VOC2012/JPEGImages). No se incluyen en el repo: la licencia de
-                     HAZMAT-13 para las imagenes esta sin confirmar. Sin ella, la galeria muestra un aviso.
+  E3_DATOS_IMAGENES  carpeta con las fotografias (VOC2012/JPEGImages). No se incluyen en el repo por tamano
+                     (HAZMAT-13 es MIT; las 218 de test estan en datos_test/). Sin ella, la galeria muestra un aviso.
   E3_MODELOS_ONNX    carpeta con los artefactos <modelo>.onnx (por defecto e3/models).
   E3_MODEL_CARD_URL  enlace a la model card.
 """

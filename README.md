@@ -24,10 +24,14 @@ ida y vuelta en las 218 imágenes de validación).
 
 ## Datos que no se publican
 
-Las fotografías y máscaras de HAZMAT-13 no se redistribuyen: el repositorio de origen es MIT, pero no declara la
-licencia de las imágenes. Por eso, en el sitio publicado no están la galería del EDA ni el comparador de test; la
-predicción en vivo funciona con una fotografía propia (PNG o JPG, hasta 5 MB), que se procesa en memoria y no se
-guarda. En local, esas dos funciones se conectan con variables de entorno:
+HAZMAT-13 tiene licencia MIT (Copyright (c) 2021 MRL Advanced Mobile Robotics Laboratory,
+<https://github.com/mrl-amrl/HAZMAT13>); detalle y cita en `data/DATA_STATEMENT.md`. Las 218 fotografías de test, sus
+máscaras binarias y las predicciones precalculadas viajan en `datos_test/` y `artifacts/demo_test/`, con el texto de la
+licencia en `datos_test/LICENSE_HAZMAT13`, así que el comparador de test funciona en el sitio publicado. Se regeneran
+con `scripts/armar_datos_test.py`, que verifica el SHA-256 de cada archivo contra el manifiesto congelado. La galería del
+EDA necesita las 1.685 imágenes y no se incluye por tamaño. La predicción en vivo acepta una fotografía propia (PNG o
+JPG, hasta 5 MB), que se procesa en memoria y no se guarda. En local, las variables de entorno sustituyen esas
+carpetas:
 
 | Variable | Carpeta |
 |---|---|

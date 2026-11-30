@@ -21,11 +21,22 @@ def _dentro(root, relative):
     return path
 
 
-def catalogo():
+def rutas():
+    """(e2, raiz) del paquete de test: las variables E3_TEST_E2 y E3_TEST_RAIZ o, si faltan, datos_test/ del propio
+    tablero (fotografías de test de HAZMAT-13, MIT, con su licencia en datos_test/LICENSE_HAZMAT13)."""
     e2=os.environ.get('E3_TEST_E2');root=os.environ.get('E3_TEST_RAIZ')
-    if not e2 or not root:
+    if e2 and root:return Path(e2),Path(root)
+    local=D.BASE/'datos_test'
+    if (local/'e2/resultados/preentrenamiento/test.csv').is_file() and (local/'raiz').is_dir():
+        return local/'e2',local/'raiz'
+    return None
+
+
+def catalogo():
+    r=rutas()
+    if r is None:
         raise FileNotFoundError('El paquete de test no está conectado a esta instancia del tablero.')
-    e2,root=Path(e2),Path(root)
+    e2,root=r
     with (e2/'resultados/preentrenamiento/test.csv').open(encoding='utf-8-sig',newline='') as f:
         rows=list(csv.DictReader(f))
     out={}
@@ -40,8 +51,8 @@ def catalogo():
 
 
 def conectado():
-    """True si esta instancia tiene el paquete de test (fotografías y máscaras); en el servicio público no."""
-    return bool(os.environ.get('E3_TEST_E2') and os.environ.get('E3_TEST_RAIZ'))
+    """True si esta instancia tiene el paquete de test (fotografías y máscaras)."""
+    return rutas() is not None
 
 
 def elegir(anterior=None):

@@ -42,8 +42,8 @@ Regenerar: definir `E3_E2_RESULTADOS` (ruta a `tesis_imo_para_codex`) y correr a
 
 ## Riesgos
 
-1. Licencia de las imágenes de HAZMAT-13 sin confirmar: no se copia ninguna; la galería exige `E3_DATOS_IMAGENES` y en Render
-   mostrará solo el aviso.
+1. HAZMAT-13 tiene licencia MIT (MRL 2021): las 218 fotografías de test viajan en `datos_test/` con su licencia; la
+   galería del EDA (1.685 imágenes) exige `E3_DATOS_IMAGENES` y en Render muestra un aviso.
 2. Cifra de relevancia (Tianjin 2015: 165 fallecidos, 8 desaparecidos, 798 heridos; informe del Consejo de Estado, feb. 2016,
    vía China Daily) tomada de una búsqueda web resumida: revisar contra la fuente primaria antes de entregar.
 3. Cuarentena (132), sin máscara (102) y pares similares (748/146) salen de prosa del E2; están como constantes con su fuente en

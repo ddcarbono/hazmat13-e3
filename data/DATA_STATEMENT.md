@@ -26,12 +26,19 @@ y máscara están en `resultados/preentrenamiento/freeze_manifest.json` del repo
 
 ## Licencia
 
-- El repositorio de los autores tiene licencia MIT para «the Software». **No se puede extender con certeza a las
-  imágenes ni a las anotaciones**, y la titularidad de las imágenes provenientes de competencias no está documentada.
-- **Licencia sin confirmar.** El repositorio de origen es MIT, pero no declara la licencia de las imágenes ni de las
-  anotaciones. No se consultó a los autores; se trata como no redistribuible.
-- Mientras tanto: uso para investigación y docencia con atribución y cita; no se redistribuyen imágenes, máscaras ni
-  cajas (el dashboard exige una ruta local para la galería).
+- **Licencia del conjunto: MIT.** HAZMAT-13 se distribuye desde el repositorio oficial de sus autores,
+  <https://github.com/mrl-amrl/HAZMAT13>, con licencia MIT: Copyright (c) 2021 MRL Advanced Mobile Robotics Laboratory
+  (<https://github.com/mrl-amrl/HAZMAT13/blob/main/LICENSE>). Los autores lo publican para que otros investigadores lo
+  usen; repositorio complementario: <https://github.com/mrl-amrl/DeepHAZMAT>.
+- **Cita:** Sharifi, Zibaei y Rezaei (2021), *A deep learning based hazardous materials (HAZMAT) sign detection robot
+  with restricted computational resources*, Machine Learning with Applications, doi 10.1016/j.mlwa.2021.100104.
+- **Dos licencias distintas.** La MIT es la del repositorio que publica el conjunto; la licencia editorial del artículo
+  rige el texto del artículo, no los datos.
+- **Archivos descargados.** Las imágenes se descargan desde los enlaces de Google Drive del README del repositorio. No se
+  encontró una licencia distinta ni una restricción documentada para esos archivos.
+- **Uso en este proyecto:** investigación académica, entrenamiento y evaluación de arquitecturas de segmentación, con la
+  licencia original y la cita. Las 218 fotografías de test y sus máscaras binarias se redistribuyen en el tablero
+  (`datos_test/`) junto con el texto de la licencia (`datos_test/LICENSE_HAZMAT13`).
 
 ## Sesgos y limitaciones conocidos
 

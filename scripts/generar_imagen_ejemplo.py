@@ -2,8 +2,7 @@
 
   python scripts/generar_imagen_ejemplo.py
 
-Las fotografías de HAZMAT-13 no se redistribuyen, así que el botón "Usar imagen de ejemplo" de la página Modelos carga
-esta escena dibujada aquí: la cara corrugada de un contenedor bajo luz lateral, con un rombo de clase 3 y un panel
+El botón "Usar imagen de ejemplo" de la página Modelos carga esta escena dibujada aquí, que no forma parte de HAZMAT-13: la cara corrugada de un contenedor bajo luz lateral, con un rombo de clase 3 y un panel
 naranja con número ONU, en leve perspectiva, con ruido y desenfoque de cámara. Semilla fija: el archivo es
 reproducible byte a byte con las mismas versiones de numpy y Pillow.
 """
