@@ -9,6 +9,15 @@ from src import plots, ui, validacion
 dash.register_page(__name__, path="/", name="Contexto", order=0, title="Contexto | HAZMAT-13")
 
 
+def _dice_test_original():
+    """Dice por grupo de UNet-AT v1 en test (data/test_original.json), o None si no está."""
+    import json
+    p = D.DATA_DIR / "test_original.json"
+    if not p.exists():
+        return None
+    return next(m["dice"] for m in json.loads(p.read_text(encoding="utf-8"))["modelos"] if m["clave"].startswith("v1_dbnet_at"))
+
+
 def _tabla(filas, cabecera=None, cls="tabla-simple"):
     head = html.Thead(html.Tr([html.Th(c) for c in cabecera])) if cabecera else None
     cuerpo = html.Tbody([html.Tr([html.Td(c) for c in f]) for f in filas])
@@ -58,7 +67,7 @@ def layout():
         ], ["Id.", "Pregunta", "Hipótesis o criterio"]),
         html.Small("Protocolo congelado con la etiqueta e3-protocolo-v2 antes de entrenar. Validación (10 semillas por "
                    "brazo): UNet-AT 0,786 ± 0,019 frente a su base DBNet 0,808 ± 0,011 (Δ = −0,021). En validación no hay "
-                   "evidencia de mejora; el contraste confirmatorio en test sigue sin evaluarse.", className="text-muted"),
+                   "evidencia de mejora, y en test fallan H1a y H1b: la hipótesis queda refutada (detalle en Modelos, pestaña 3).", className="text-muted"),
     )
 
     ficha = ui.tarjeta(
@@ -173,7 +182,7 @@ def layout():
             dbc.Row([
                 dbc.Col(dbc.Card(dbc.CardBody([html.Div("Dice UNet-AT", className="kpi-etiqueta"),
                                                html.Div(D.fmt(D.fila("original").dice_val), className="kpi-valor"),
-                                               html.Small("10 semillas; test sin evaluar")])), md=6, className="mb-2"),
+                                               html.Small(f"10 semillas; test {D.fmt(_dice_test_original())}" if _dice_test_original() else "10 semillas; test sin evaluar")])), md=6, className="mb-2"),
                 dbc.Col(dbc.Card(dbc.CardBody([html.Div("Diferencia con su base", className="kpi-etiqueta"),
                                                html.Div(f"{validacion.resumen()['media_d']:+.4f}".replace(".", ",")
                                                         .replace("-", "−"), className="kpi-valor"),

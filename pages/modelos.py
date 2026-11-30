@@ -140,7 +140,8 @@ def layout():
     )
 
     benchmark = html.Div([
-        ui.seccion("Benchmark de diez redes (E2)", "Resultados de prueba con cinco semillas; el original solo tiene validación."),
+        ui.seccion("Benchmark de diez redes (E2)", "Resultados de prueba con cinco semillas. El test del original está en la "
+                   "pestaña 3; el de los rivales con diez semillas está pendiente."),
         ui.grafico("g-dice-ic", plots.fig_dice_ic(red, base)),
         ui.interpretacion("Los intervalos de las cuatro primeras redes se solapan ampliamente: el orden de sus medias no "
                           "establece diferencias claras. El baseline clásico queda por debajo de las diez redes."),
@@ -225,7 +226,8 @@ def original_layout():
                 html.P("C1 hace que el núcleo de los rótulos pequeños no sea más delgado que el paso del mapa más profundo, "
                        "y C2 evita que eso cueste borde. UNet-AT sube el Dice por grupo de su base en el tercil chico de "
                        "test en al menos δ = 0,02 (H1a) sin bajarlo más de δ en los 122 grupos (H1b)."),
-                html.P("Se refuta si falla H1a o H1b. El test todavía no se ha evaluado.", className="text-muted small mb-0")),
+                html.P("Se refuta si falla H1a o H1b. En test fallan las dos: la hipótesis queda refutada "
+                       "(pestaña 3).", className="text-muted small mb-0")),
                 lg=6),
         ]),
         html.Div(ui.tarjeta("Formulación", formulacion.tarjeta_formulacion()), className="mt-3"),
@@ -247,6 +249,7 @@ def validacion_layout():
                                                    html.Small(c)])), md=3, sm=6, className="mb-3") for t, v, c in tarjetas])
     no_inf = "cumple" if s["ic90_inf"] > -0.02 else "no cumple"
     return html.Div([
+        test_original_layout(),
         ui.seccion("Validación estadística del original", "Diez semillas por brazo; mejor Dice de validación por corrida."),
         ui.tarjeta("Contraste en validación",
                    _tabla_simple([
@@ -268,8 +271,8 @@ def validacion_layout():
             f"{D.fmt(s['media_d'])}, con IC 95 % de "
             f"{D.fmt(lo)} a {D.fmt(hi)} y Wilcoxon exacto p = {D.fmt(s['p_wilcoxon'], 3)}. El límite inferior del IC 90 % "
             f"({D.fmt(s['ic90_inf'])}) {no_inf} el margen de no inferioridad −0,02. En validación, el original rinde "
-            "menos que su base en conjunto; el contraste preregistrado (tercil chico, por grupo, en test) sigue sin evaluarse y puede "
-            "contradecir o confirmar esta lectura."),
+            "menos que su base en conjunto; el contraste preregistrado (tercil chico, por grupo, en test, abajo) confirma "
+            "esta lectura."),
         dbc.Alert("Unidad de análisis: la semilla. La validación sirvió para elegir la época de cada corrida, así que estas "
                   "cifras son optimistas para ambos brazos por igual; no sustituyen la evaluación en test.",
                   color="light", className="py-2"),
@@ -298,22 +301,92 @@ def avance_colab_layout():
            'deeplabv3plus':'DeepLabv3+ R18','unetplusplus':'U-Net++ R18'}
     rows=[{'Modelo':names.get(r['modelo'],r['modelo']), 'Corridas':f"{r['n']}/{r['esperadas']}",
            'Dice validación':D.fmt(r['media'],4),'DE semillas':D.fmt(r['de'],4),
-           'Estado':r['estado']} for r in sorted(report['resumen'], key=lambda r: -r['media'])]
+           'Estado':r['estado'], '_m':r['media']} for r in report['resumen']]
+    t=_test_original()
+    if t:
+        rows.append({'Modelo':'t4 (exploratorio, posterior a validación)','Corridas':'10/10',
+                     'Dice validación':D.fmt(t['val_t4']['media'],4),'DE semillas':D.fmt(t['val_t4']['de'],4),
+                     'Estado':'exploratorio','_m':t['val_t4']['media']})
+    rows=[{k:v for k,v in r.items() if k!='_m'} for r in sorted(rows, key=lambda r: -r['_m'])]
     return ui.tarjeta('Avance verificado de Colab',
         html.P(f"Corte de la campaña: {report['corridas']} corridas verificadas (huella de la configuración y SHA-256 "
                'del mejor checkpoint, verificadas por el arnés de la campaña). Campaña completa: doce modelos con diez semillas '
                'cada uno; en los rivales del E2, las semillas 11 a 71 son las del benchmark y las 89 a 107 se '
-               'entrenaron en el E3 con la misma receta. Valores de mejor validación por corrida, no resultados de test, '
-               'que sigue sin evaluar.'),
+               'entrenaron en el E3 con la misma receta. Valores de mejor validación por corrida, no resultados de test; '
+               'el test del original está en la pestaña 3. t4 (50 épocas y reducción de la tasa de aprendizaje) se '
+               'eligió después de ver validación y se declaró antes de abrir test.'),
         html.Small('Compactas a0498: las semillas 11 a 71 sirvieron para elegir la arquitectura y las 89 a 107 se '
                    'entrenaron después con la misma receta. Las nuevas rinden menos (sesgo de selección esperado): '
                    'la media de diez semillas es la cifra que se usa.', className='text-muted d-block mb-2'),
         dash_table.DataTable(data=rows,columns=[{'name':k,'id':k} for k in rows[0]],
                              style_table={'overflowX':'auto'},style_cell={'padding':'9px','textAlign':'left'}),
         dbc.Alert(f"UNet-AT − base: {'−' if report['diferencia_val_at_menos_base'] < 0 else '+'}{D.fmt(abs(report['diferencia_val_at_menos_base']))} de Dice medio en validación. "
-                  'Estos resultados no respaldan una mejora global del original; faltan evaluación final, '
-                  'análisis por tamaño, ablaciones y contrastes.',color='info',className='mt-3'),
+                  'Validación no respalda una mejora global del original, y el test lo confirma (pestaña 3).',
+                  color='info',className='mt-3'),
         html.A('Ficha de modelos y limitaciones',href=D.MODEL_CARD_URL))
+
+
+def _test_original():
+    path = D.DATA_DIR / 'test_original.json'
+    return json.loads(path.read_text(encoding='utf-8')) if path.exists() else None
+
+
+def _ic(par):
+    return f"[{D.fmt(par[0])}; {D.fmt(par[1])}]".replace("-", "−")
+
+
+def _d(x):
+    return D.fmt(x).replace("-", "−") if x < 0 else "+" + D.fmt(x)
+
+
+def test_original_layout():
+    t = _test_original()
+    if not t:
+        return ui.pendiente('Test del original aún no evaluado.')
+    estilo = dict(style_table={'overflowX': 'auto'}, style_cell={'padding': '7px', 'textAlign': 'left', 'fontSize': '13px'},
+                  style_header={'fontWeight': '700', 'backgroundColor': '#F2EFE6'})
+    modelos = [{'Modelo': m['nombre'], 'Dice por grupo (122)': D.fmt(m['dice']),
+                f"Tercil chico ({t['n_tercil_chico']})": D.fmt(m['dice_chico'])} for m in t['modelos']]
+    h1a, h1b = t['H1a'], t['H1b']
+    nombres = {'C1': 'C1 (cabeza auxiliar)', 'C2a': 'C2a (expansión consistente)', 'C2b': 'C2b (inglete)',
+               'C1xC2a': 'C1 × C2a', 'C1xC2b': 'C1 × C2b', 'C2axC2b': 'C2a × C2b', 'C1xC2axC2b': 'C1 × C2a × C2b'}
+    efectos = [{'Efecto': nombres[k], 'Estimación': _d(e['efecto']), 'IC 95 %': _ic(e['ic95'])}
+               for k, e in t['efectos'].items()]
+    okr, t4 = t['okr'], t['t4_menos_v1']
+    return html.Div([
+        ui.seccion("Test del original: evaluación única",
+                   "Protocolo congelado §6 y §8. Cada corrida se evaluó una sola vez; los 20 checkpoints de v1 y los "
+                   "10 de t4 reprodujeron antes su Dice de validación. El contraste contra los diez rivales (§5) "
+                   "está pendiente de su evaluación en Colab."),
+        dash_table.DataTable(data=modelos, columns=[{'name': k, 'id': k} for k in modelos[0]], **estilo),
+        html.Div(className="mb-3"),
+        ui.tarjeta("Hipótesis preregistrada: refutada" if t['refutada'] else "Hipótesis preregistrada: se sostiene",
+            _tabla_simple([
+                ["H1a", f"Tercil chico, UNet-AT − base: d = {_d(h1a['media_d'])}, IC 95 % {_ic(h1a['ic95'])}; "
+                        f"p Wilcoxon {D.fmt(h1a['p_wilcoxon'], 3)}, bootstrap {D.fmt(h1a['p_bootstrap'], 3)}, "
+                        f"t {D.fmt(h1a['p_t'], 3)}. Pedía d ≥ 0,02 con IC > 0: "
+                        f"{'cumple' if h1a['cumple'] else 'no cumple'}."],
+                ["H1b", f"Los 122 grupos: d = {_d(h1b['media_d'])}, IC 90 % {_ic(h1b['ic90'])}. Pedía límite "
+                        f"inferior > −0,02: {'cumple' if h1b['cumple'] else 'no cumple'}."],
+                ["Lectura", "La combinación completa no mejora a su base en los rótulos pequeños y queda algo por "
+                            "debajo en el conjunto."],
+            ])),
+        html.Div(className="mb-3"),
+        dbc.Row([
+            dbc.Col(ui.tarjeta("Ablación 2³: efectos sobre el Dice por grupo",
+                dash_table.DataTable(data=efectos, columns=[{'name': k, 'id': k} for k in efectos[0]], **estilo),
+                html.Small("Efecto principal: media de las celdas con la pieza menos media sin ella. IC 95 % "
+                           "bootstrap por grupos (10.000 réplicas, semilla 20261130).", className="text-muted")), lg=7),
+            dbc.Col(ui.tarjeta("Qué pieza funciona",
+                html.P(f"C2 frente a OKR (la expansión estándar de DBNet): {_d(okr['todos']['media_d'])} en los 122 grupos "
+                       f"(IC 95 % {_ic(okr['todos']['ic95'])}) y {_d(okr['tercil_chico']['media_d'])} en el tercil chico "
+                       f"(IC 95 % {_ic(okr['tercil_chico']['ic95'])})."),
+                html.P(f"C2a ayuda ({_d(t['efectos']['C2a']['efecto'])}); C1 ({_d(t['efectos']['C1']['efecto'])}) y el "
+                       f"inglete C2b ({_d(t['efectos']['C2b']['efecto'])}) restan."),
+                html.P(f"t4 − v1 (exploratorio): {_d(t4['media_d'])}, IC 95 % {_ic(t4['ic95'])}. Más épocas y la "
+                       "reducción de la tasa lo llevan al nivel de la base, no por encima.", className="mb-0")), lg=5),
+        ]),
+    ])
 
 
 def comparador_layout():
