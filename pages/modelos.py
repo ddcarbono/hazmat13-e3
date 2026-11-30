@@ -307,6 +307,10 @@ def avance_colab_layout():
         rows.append({'Modelo':'t4 (exploratorio, posterior a validación)','Corridas':'10/10',
                      'Dice validación':D.fmt(t['val_t4']['media'],4),'DE semillas':D.fmt(t['val_t4']['de'],4),
                      'Estado':'exploratorio','_m':t['val_t4']['media']})
+        if 'val_v3' in t:
+            rows.append({'Modelo':'UNet-AT v3 (enmienda, posterior a validación)','Corridas':'10/10',
+                         'Dice validación':D.fmt(t['val_v3']['media'],4),'DE semillas':D.fmt(t['val_v3']['de'],4),
+                         'Estado':'exploratorio','_m':t['val_v3']['media']})
     rows=[{k:v for k,v in r.items() if k!='_m'} for r in sorted(rows, key=lambda r: -r['_m'])]
     return ui.tarjeta('Avance verificado de Colab',
         html.P(f"Corte de la campaña: {report['corridas']} corridas verificadas (huella de la configuración y SHA-256 "
@@ -353,11 +357,12 @@ def test_original_layout():
     efectos = [{'Efecto': nombres[k], 'Estimación': _d(e['efecto']), 'IC 95 %': _ic(e['ic95'])}
                for k, e in t['efectos'].items()]
     okr, t4 = t['okr'], t['t4_menos_v1']
+    sec = t.get('secundarias_v1')
     return html.Div([
         ui.seccion("Test del original: evaluación única",
-                   "Protocolo congelado §6 y §8. Cada corrida se evaluó una sola vez; los 20 checkpoints de v1 y los "
-                   "10 de t4 reprodujeron antes su Dice de validación. El contraste contra los diez rivales (§5) "
-                   "está pendiente de su evaluación en Colab."),
+                   "Protocolo congelado §5, §6 y §8. Cada corrida se evaluó una sola vez y cada checkpoint del "
+                   "original reprodujo antes su Dice de validación; las cien de los rivales se evaluaron en Colab "
+                   "con el arnés de la campaña."),
         dash_table.DataTable(data=modelos, columns=[{'name': k, 'id': k} for k in modelos[0]], **estilo),
         html.Div(className="mb-3"),
         ui.tarjeta("Hipótesis preregistrada: refutada" if t['refutada'] else "Hipótesis preregistrada: se sostiene",
@@ -370,7 +375,9 @@ def test_original_layout():
                         f"inferior > −0,02: {'cumple' if h1b['cumple'] else 'no cumple'}."],
                 ["Lectura", "La combinación completa no mejora a su base en los rótulos pequeños y queda algo por "
                             "debajo en el conjunto."],
-            ])),
+            ] + ([["HD95", f"Tercil chico, UNet-AT − base: {_d(sec['prediccion_hd95']['media_d'])} px, IC 95 % "
+                           f"{_ic(sec['prediccion_hd95']['ic95'])}. La predicción «el HD95 del tercil chico baja» "
+                           f"{'se cumple' if sec['prediccion_hd95']['cumplida'] else 'falla'}."]] if sec else []))),
         html.Div(className="mb-3"),
         dbc.Row([
             dbc.Col(ui.tarjeta("Ablación 2³: efectos sobre el Dice por grupo",
@@ -391,7 +398,86 @@ def test_original_layout():
                        f"(IC 95 % {_ic(t['t4_menos_base']['tercil_chico']['ic95'])}). La conclusión no cambia con la "
                        "receta.", className="mb-0")) if 't4_menos_base' in t else html.Span(), lg=5),
         ]),
+        _tarjeta_rivales(t) if 'rivales' in t else html.Span(),
+        _tarjeta_v3(t) if 'v3' in t else html.Span(),
+        _tarjeta_localizacion(),
     ])
+
+
+def _tarjeta_localizacion():
+    path = D.DATA_DIR / 'localizacion_test.json'
+    if not path.exists():
+        return html.Span()
+    L = json.loads(path.read_text(encoding='utf-8'))
+    estilo = dict(style_table={'overflowX': 'auto'}, style_cell={'padding': '7px', 'textAlign': 'left', 'fontSize': '13px'},
+                  style_header={'fontWeight': '700', 'backgroundColor': '#F2EFE6'})
+    Dt = L['descriptivo']['todos']
+    filas = [{'Modelo': L['nombres'][k], 'RLR@90 (P1)': D.fmt(d['P1_rlr90'], 3), 'Recall por objeto (P2)': D.fmt(d['P2_recall_m025'], 3),
+              'Precisión': D.fmt(d['precision_m025'], 3), 'FP por imagen': D.fmt(d['fp_por_imagen'], 2)}
+             for k, d in sorted(Dt.items(), key=lambda x: -x[1]['P1_rlr90'])]
+    C = L['contrastes']['todos']
+    gana = lambda fam: ', '.join(L['nombres'][k] for k, c in C[fam].items() if c['ventaja_operacional']) or 'ninguno'
+    return html.Div([html.Div(className="mb-3"), ui.tarjeta(
+        "Localización por objeto (exploratorio, propuesta de Luis Pérez)",
+        html.P("¿Encuentra cada rótulo y entrega un recorte que lo contenga? RLR@90: fracción de rótulos de los que algún "
+               f"recorte del modelo (margen m* = {D.fmt(L['m_estrella'], 1)}, elegido en validación) cubre al menos el "
+               "90 %. Declarado antes de calcular y posterior a ver test en Dice: no cambia ningún veredicto.",
+               className="small text-muted"),
+        dash_table.DataTable(data=filas, columns=[{'name': k, 'id': k} for k in filas[0]], **estilo),
+        html.P(f"Ventaja operacional (más recall sin perder precisión ni sumar falsos positivos), 122 grupos: v1 sobre "
+               f"{gana('v1_vs_rivales')}; v3 sobre {gana('v3_vs_rivales')}. Ningún rival la tiene sobre v1 o v3, y "
+               "ninguna versión se distingue de su base: el perfil conservador (pocos falsos positivos) viene de la "
+               "representación de DBNet, no de C1 ni de C2.", className="mt-2 mb-0"))])
+
+
+def _tarjeta_rivales(t):
+    estilo = dict(style_table={'overflowX': 'auto'}, style_cell={'padding': '7px', 'textAlign': 'left', 'fontSize': '13px'},
+                  style_header={'fontWeight': '700', 'backgroundColor': '#F2EFE6'})
+
+    def lectura(c):
+        if c['supera']:
+            return 'lo supera'
+        if c['p_max_holm'] < 0.05 and c['ic95'][1] < 0:
+            return 'el rival es mejor'
+        return 'sin diferencia decisiva'
+    filas = [{'Rival': r['nombre'], 'Dice (122)': D.fmt(r['dice']), f"Tercil chico ({t['n_tercil_chico']})": D.fmt(r['dice_chico']),
+              'v1 − rival [IC 95 %]': f"{_d(r['v1']['media_d'])} {_ic(r['v1']['ic95'])}",
+              'p máx. Holm': D.fmt(r['v1']['p_max_holm'], 3), 'v1': lectura(r['v1']),
+              'v3 − rival [IC 95 %]': f"{_d(r['v3']['media_d'])} {_ic(r['v3']['ic95'])}", 'v3': lectura(r['v3'])}
+             for r in sorted(t['rivales'], key=lambda r: -r['dice'])]
+    v1_peor = sum(lectura(r['v1']) == 'el rival es mejor' for r in t['rivales'])
+    v3_gana = sum(r['v3']['supera'] for r in t['rivales'])
+    return html.Div([html.Div(className="mb-3"), ui.tarjeta(
+        "Contra los diez rivales (§5, familia confirmatoria)",
+        html.P("Contraste pareado por grupo con tres pruebas (Wilcoxon, bootstrap por grupos y t), Holm m = 10. "
+               "«Lo supera» exige p máx. < 0,05, d ≥ 0,02, |δ de Cliff| ≥ 0,147 e IC 95 % > 0. La familia "
+               "confirmatoria es la de v1; la de v3 es exploratoria (también se informa con Holm sobre 20).",
+               className="small text-muted"),
+        dash_table.DataTable(data=filas, columns=[{'name': k, 'id': k} for k in filas[0]], **estilo),
+        html.P(f"v1 no supera a ningún rival (R3: {'cumple' if t['R3_supera_a_los_10'] else 'no cumple'}); "
+               f"{v1_peor} rivales son significativamente mejores. v3 supera a {v3_gana} de 10.",
+               className="mt-2 mb-0"))])
+
+
+def _tarjeta_v3(t):
+    v = t['v3']
+    pr = v['principal']
+    filas = [[f"v3 − base_v3, {nom}",
+              f"d = {_d(pr[amb]['media_d'])}, IC 95 % {_ic(pr[amb]['ic95'])}; p máx. (Holm sobre 2) "
+              f"{D.fmt(pr[amb]['p_max_holm'], 3)}: {'a favor' if pr[amb]['a_favor'] else 'no a favor'}."]
+             for amb, nom in (('todos', 'los 122 grupos'), ('tercil_chico', 'tercil chico'))]
+    filas += [[f"{nom}, tercil chico",
+               f"{_d(v[k]['tercil_chico']['media_d'])}, IC 95 % {_ic(v[k]['tercil_chico']['ic95'])} "
+               f"(122 grupos: {_d(v[k]['todos']['media_d'])})"]
+              for k, nom in (('c1_mascara_menos_base', 'C1 en la máscara (máscara v3 − base_v3)'),
+                             ('c2_en_inferencia', 'C2 en inferencia (v3 − máscara v3)'))]
+    filas.append(["v3 − v1", f"{_d(v['contra_v1']['media_d'])}, IC 95 % {_ic(v['contra_v1']['ic95'])}"])
+    return html.Div([html.Div(className="mb-3"), ui.tarjeta(
+        "Enmienda v3 (exploratoria, declarada antes de abrir test)",
+        html.P("Red de la U-Net a0593 con cabeza de máscara y C1 como pérdida auxiliar; la salida une la máscara con "
+               "los componentes chicos de C2. Control: la misma red sin C1. Regla de protocolo_v3.md: a favor si el "
+               "p más alto con Holm es < 0,05, d ≥ 0,02 e IC 95 % > 0.", className="small text-muted"),
+        _tabla_simple(filas))])
 
 
 def comparador_layout():
