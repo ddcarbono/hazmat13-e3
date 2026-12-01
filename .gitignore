@@ -3,7 +3,7 @@ __pycache__/
 .pytest_cache/
 .venv/
 # Fotografías de HAZMAT-13 (MIT, MRL 2021): no se versionan aquí; las de test se regeneran con
-# scripts/armar_datos_test.py y publicar_repo.sh las publica con su licencia.
+# scripts/armar_paquete_prueba.py y publicar_repo.sh las publica con su licencia.
 *.jpg
 *.jpeg
 artifacts/demo_test/

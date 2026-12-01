@@ -5,7 +5,7 @@ manifiesto congelado del E2 (resultados/preentrenamiento/test.csv).
 HAZMAT-13 se distribuye desde https://github.com/mrl-amrl/HAZMAT13 con licencia MIT
 (Copyright (c) 2021 MRL Advanced Mobile Robotics Laboratory); se copia su texto a datos_test/LICENSE_HAZMAT13.
 
-  python scripts/armar_datos_test.py --e2 .../tesis_imo_para_codex --imagenes .../hazmat13_drive \
+  python scripts/armar_paquete_prueba.py --e2 .../tesis_imo_para_codex --imagenes .../hazmat13_drive \
          --demo .../repo_dl_imo/e3/artifacts/demo_test --licencia LICENSE_descargada
 """
 import argparse
