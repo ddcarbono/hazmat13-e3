@@ -162,7 +162,8 @@ def predecir(modelo: str, raw: bytes) -> dict:
     post = meta.get('posproceso') or {}
     if post.get('tipo') == 'at_post':                # UNet-AT: posproceso congelado de su variante (C2), no umbral 0,5
         from . import geometria_at as G
-        if hashlib.sha256((Path(__file__).parent / 'geometria_at.py').read_bytes()).hexdigest() != post['codigo_sha256']:
+        codigo = (Path(__file__).parent / 'geometria_at.py').read_bytes().replace(b'\r\n', b'\n')  # git puede cambiar CRLF/LF
+        if hashlib.sha256(codigo).hexdigest() != post['codigo_sha256']:
             raise ValueError('El posproceso no coincide con su firma')
         valida = np.zeros((LADO, LADO), bool)
         valida[y0:y1, x0:x1] = True

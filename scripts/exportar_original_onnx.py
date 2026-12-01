@@ -121,7 +121,8 @@ def verificar(a):
         "checkpoint": c["checkpoint"].split("tesis_imo_e3_secuencia_v4\\")[-1], "checkpoint_sha256": c["sha256"],
         "val_dice": c["dice_val"],
         "posproceso": {"tipo": "at_post", **CONGELADO, "g0": g0, "consistente": cons, "inglete": ing,
-                       "codigo": "src/geometria_at.py", "codigo_sha256": sha(geo)},
+                       "codigo": "src/geometria_at.py",   # SHA-256 con finales de línea LF (git puede convertirlos)
+                       "codigo_sha256": hashlib.sha256(geo.read_bytes().replace(b"\r\n", b"\n")).hexdigest()},
         "ida_y_vuelta": {"imagenes": n, "error_preprocesamiento_max": err_x, "zona_valida_igual": zona,
                          "error_abs_max": err_p, "tolerancia": 1e-4, "coincidencia_mascara": iguales / n,
                          "val_dice_onnx": dice, "diferencia_dice": dice - c["dice_val"], "aprueba": bool(aprueba)},
