@@ -158,7 +158,21 @@ def predecir(modelo: str, raw: bytes) -> dict:
     ms = (time.perf_counter() - inicio) * 1000
     if prob.shape != (1, 1, LADO, LADO) or not np.isfinite(prob).all():
         raise ValueError('Salida del modelo inválida')
-    pred = prob[0, 0, y0:y1, x0:x1] >= 0.5
+    meta = metadatos(modelo)
+    post = meta.get('posproceso') or {}
+    if post.get('tipo') == 'at_post':                # UNet-AT: posproceso congelado de su variante (C2), no umbral 0,5
+        from . import geometria_at as G
+        if hashlib.sha256((Path(__file__).parent / 'geometria_at.py').read_bytes()).hexdigest() != post['codigo_sha256']:
+            raise ValueError('El posproceso no coincide con su firma')
+        valida = np.zeros((LADO, LADO), bool)
+        valida[y0:y1, x0:x1] = True
+        completa = G.at_post(prob[0, 0], valida, umbral=post['umbral'], puntaje_min=post['puntaje_min'], g0=post['g0'],
+                             consistente=post['consistente'], inglete=post['inglete'], area_min=post['area_min'])
+        pred = completa[y0:y1, x0:x1]
+        detalle = "posproceso congelado de UNet-AT (P > 0,3, área ≥ 9 px, puntaje ≥ 0,5, expansión consistente C2)"
+    else:
+        pred = prob[0, 0, y0:y1, x0:x1] >= 0.5
+        detalle = "Umbral 0,5; probabilidades sin calibración"
     with Image.open(io.BytesIO(raw)) as imagen:
         imagen = imagen.convert('RGB')
         mascara = Image.fromarray(pred.astype(np.uint8) * 255).resize(imagen.size, Image.Resampling.NEAREST)
@@ -169,11 +183,10 @@ def predecir(modelo: str, raw: bytes) -> dict:
         buffer = io.BytesIO()
         im.save(buffer, format='PNG')
         return 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode('ascii')
-    meta = metadatos(modelo)
     return {'estado': 'ok', 'modelo': modelo, 'latencia_ms': ms,
             'mascara': png(mascara), 'superposicion': png(Image.fromarray(base)),
             'mensaje': f"{meta.get('arquitectura', 'E2 histórico')}, semilla {meta['semilla']}; "
-                       f"inferencia CPU {D.fmt(ms, 1)} ms. Umbral 0,5; probabilidades sin calibración",
+                       f"inferencia CPU {D.fmt(ms, 1)} ms. {detalle}",
             'arquitectura': meta.get('arquitectura'), 'semilla': meta['semilla']}
 
 
@@ -190,6 +203,9 @@ def atribucion_oclusion(modelo: str, raw: bytes, parche: int | None = None) -> d
     de toda la imagen si la máscara sale vacía). Importancia del parche = evidencia original − evidencia tapada;
     positiva si el parche sostenía la predicción. Solo se recorren los parches que tocan la foto (no el relleno).
     Coste: una inferencia por parche (hasta 64)."""
+    if (metadatos(modelo).get('posproceso') or {}).get('tipo') == 'at_post':
+        return {'estado': 'pendiente', 'mensaje': 'La explicación por oclusión no está disponible para el modelo original: '
+                'su máscara pasa por el posproceso C2 y cada inferencia tarda unas diez veces más que la de FCN.'}
     sesion = _sesion(modelo)
     if sesion is None:
         return {'estado': 'pendiente', 'mensaje': 'Sin artefacto verificado para este modelo'}

@@ -90,6 +90,8 @@ def layout():
     base = D.fila("baseline_clasico")
     cd = D.meta_tabla()["nemenyi_cd"]
     opciones = [{"label": n, "value": m} for m, n in zip(red.modelo, red.nombre)]
+    if inference.metadatos("original").get("estado") == "ok":   # UNet-AT v1 (semilla 11) con su posproceso congelado
+        opciones.append({"label": "Modelo original (UNet-AT v1)", "value": "original"})
     meta = D.meta_tabla()
 
     tabla = dash_table.DataTable(

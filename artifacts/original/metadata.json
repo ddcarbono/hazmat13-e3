@@ -1,0 +1,45 @@
+{
+  "modelo": "original",
+  "fecha": "2026-11-30 19:29:58",
+  "estado": "ok",
+  "semilla": 11,
+  "arquitectura": "UNet-AT v1 · C1+C2",
+  "variante": "dbnet_at",
+  "criterio": "Semilla 11: la misma del comparador de test (mediana inferior de validación entre diez semillas)",
+  "checkpoint": "original\\unetat_dbnet_at_seed11\\best_epoch_017.pt",
+  "checkpoint_sha256": "aeda266fd3dc8fc74ac32e6d1b48f9afce35ae664a03316335cc4370287071ec",
+  "val_dice": 0.791413164186175,
+  "posproceso": {
+    "tipo": "at_post",
+    "umbral": 0.3,
+    "area_min": 9,
+    "puntaje_min": 0.5,
+    "g0": 4.0,
+    "consistente": true,
+    "inglete": true,
+    "codigo": "src/geometria_at.py",
+    "codigo_sha256": "a5c409172336078f0d3844533f24a5e98eb8398d153b383bf60785f65815338c"
+  },
+  "ida_y_vuelta": {
+    "imagenes": 218,
+    "error_preprocesamiento_max": 0.0,
+    "zona_valida_igual": true,
+    "error_abs_max": 1.1920928955078125e-06,
+    "tolerancia": 0.0001,
+    "coincidencia_mascara": 1.0,
+    "val_dice_onnx": 0.7912849556840761,
+    "diferencia_dice": -0.00012820850209893653,
+    "aprueba": true
+  },
+  "latencia_cpu": {
+    "mediana_ms": 644.566900038626
+  },
+  "onnx_mb": 0.478704,
+  "artefacto": "original.onnx",
+  "artefacto_sha256": "bf3c18fd465ac5b5eabe0e396ff451303a5deb55c391b89fe19deae2ae37727e",
+  "entorno": {
+    "torch": "2.14.1",
+    "onnxruntime": "1.20.1",
+    "opencv": "5.1.0"
+  }
+}
